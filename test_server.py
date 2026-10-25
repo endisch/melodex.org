@@ -43,6 +43,7 @@ class MelodexIntegrationTests(unittest.TestCase):
     def test_real_plan_generation_and_cookie(self):
         bootstrap = self.client.post('/api/bootstrap', json={})
         self.assertGreaterEqual(len(bootstrap.json['presets']), 36)
+        self.assertEqual(len(bootstrap.json['genres']), 70)
         self.assertIn('HttpOnly', bootstrap.headers['Set-Cookie'])
         plan = self.client.post('/api/creative_options', json=self.payload())
         self.assertEqual(len(plan.json['plan']['arrangements']), 3)

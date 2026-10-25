@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import atexit
 import io
+import json
 import logging
 import os
 import secrets
@@ -221,6 +222,8 @@ def api_action(action):
     try:
         if action == 'upload':
             return upload(api)
+        if (request.content_length or 0) > 128_000:
+            return jsonify(ok=False, message='Şarkı bilgileri çok uzun. Daha kısa bir metinle dene.'), 400
         data = request.get_json(silent=False) if request.content_length else {}
         if not isinstance(data, dict):
             raise ValueError('İstek bir bilgi nesnesi içermeli.')
@@ -228,6 +231,7 @@ def api_action(action):
             raise ValueError('Şarkı fikri veya sözler çok uzun. Daha kısa bir metinle dene.')
         if action == 'bootstrap':
             return jsonify(ok=True, presets=api.presets, hosted=HOSTED,
+                           genres=json.loads((ROOT/'ui/genres.json').read_text(encoding='utf-8')),
                            max_file_bytes=MAX_FILE_BYTES, max_audio_seconds=MAX_AUDIO_SECONDS)
         if action == 'clear_audio':
             result = api.clear_audio()
