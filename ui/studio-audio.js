@@ -5,7 +5,7 @@
   const canvas=studio.querySelector('[data-audio-canvas]'),ctx=canvas.getContext('2d');
   const play=studio.querySelector('[data-audio-play]'),timeLabel=studio.querySelector('[data-audio-time]');
   const progress=studio.querySelector('[data-audio-progress]'),status=studio.querySelector('[data-audio-status]');
-  const motionButtons=[...studio.querySelectorAll('[data-motion-toggle]')];
+  const motionButtons=[...root.querySelectorAll('[data-motion-toggle]')];
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let motion=!reduced.matches,audioContext=null,analyser=null,source=null,audioBuffer=null,playing=false;
   let width=260,height=180,startedAt=0,offset=0,duration=12,visible=true,raf=0,animationTime=0,lastTimestamp=0;
@@ -56,7 +56,7 @@
     source.start(0,offset);updatePlay();status.textContent=loadedFile?'Kaydın çalıyor. Ses dosyası bu tarayıcıda kalır.':'Kısa bir ritim örneği çalıyor. Dalga, duyduğun sese tepki veriyor.';
   }
   play.addEventListener('click',async()=>{try{if(playing){stop();status.textContent='Duraklatıldı. İstersen kaldığın yerden devam edebilirsin.';}else await start();}catch(error){status.textContent=error.message||'Ses açılamadı. Yeniden deneyebilirsin.';stop();}});
-  function motionUI(){frozenFrame=false;studio.classList.toggle('mx-motion-paused',!motion);motionButtons.forEach(button=>{button.setAttribute('aria-pressed',String(motion));button.setAttribute('aria-label',motion?'Animasyonları durdur':'Animasyonları başlat');button.innerHTML=icon(motion?'pause':'play')+'<span>'+(button.classList.contains('mx-mobile-motion')?(motion?'Görsel hareketi durdur':'Görsel hareketi başlat'):(motion?'Hareket açık':'Hareket kapalı'))+'</span>';});refreshIcons();}
+  function motionUI(){frozenFrame=false;studio.classList.toggle('mx-motion-paused',!motion);root.classList.toggle('mx-motion-paused',!motion);motionButtons.forEach(button=>{const label=motion?'Animasyonları durdur':'Animasyonları başlat';button.setAttribute('aria-pressed',String(motion));button.setAttribute('aria-label',label);button.title=label;button.innerHTML=icon(motion?'pause':'play');});refreshIcons();}
   motionButtons.forEach(button=>button.addEventListener('click',()=>{motion=!motion;motionUI();try{localStorage.setItem('melodex-motion',JSON.stringify(motion))}catch(_){}}));
   reduced.addEventListener('change',()=>{motion=!reduced.matches;motionUI();});
   function resize(){const rect=canvas.getBoundingClientRect();if(!rect.width)return;frozenFrame=false;width=rect.width;height=rect.height;const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}

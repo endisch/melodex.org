@@ -1,0 +1,27 @@
+.mx-intro{border:1px solid #6f588b55;border-radius:26px;padding:0;background:#211a32;color:#faf7ff;width:min(680px,calc(100vw - 32px));box-shadow:0 35px 150px #0b071b70;font-family:'Manrope','Segoe UI',sans-serif;overflow:hidden}
+.mx-intro::backdrop{background:#171126d9;backdrop-filter:blur(14px)}
+.mx-intro-inner{text-align:center;padding:62px 38px 32px;background:radial-gradient(ellipse at 50% 36%,#7852bd38,transparent 65%);position:relative}
+.mx-intro-mark{width:104px;height:104px;margin:auto;filter:drop-shadow(0 0 25px #a184f553)}
+.mx-intro-mark path{stroke:#c0a8ff;stroke-width:.5;stroke-dasharray:350;stroke-dashoffset:350;animation:mx-logo-trace 1.5s cubic-bezier(.2,.8,.3,1) forwards;fill-opacity:0}
+.mx-intro-mark path:nth-child(2){animation-delay:.15s}.mx-intro-mark path:nth-child(3){animation-delay:.3s}
+.mx-intro-word{font-size:58px;letter-spacing:-3.5px;font-weight:800;line-height:1.3;margin:16px 0 10px}
+.mx-intro-word span{display:inline-block;opacity:0;transform:translateY(14px);animation:mx-letter-rise .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.35s + var(--n)*.075s)}
+.mx-intro-word span:last-child{color:#af95ff}
+.mx-intro p{font-size:15px;color:#c0b4d5;margin:0 0 27px;line-height:1.7}
+.mx-intro-wave{display:flex;align-items:center;justify-content:center;gap:5px;height:44px;margin:20px 0 24px}
+.mx-intro-wave i{width:3px;height:var(--h);background:linear-gradient(#c8afff,#7150b8);border-radius:4px;animation:mx-sonic-wave 2.2s ease-in-out infinite;animation-delay:calc(var(--n)*-.075s)}
+.mx-intro-enter{border:0;border-radius:12px;padding:14px 32px;background:#aa8bf0;color:#21152f;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;min-width:210px}
+.mx-intro-enter:hover{background:#c0a7fa}.mx-intro-enter:focus-visible,.mx-intro button:focus-visible{outline:3px solid #eee5ff;outline-offset:4px}
+.mx-intro-options{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:24px;font-size:12px;color:#a99cba}
+.mx-intro-skip{border:0;background:none;color:#c5b5da;font:inherit;cursor:pointer;padding:8px}
+.mx-intro-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #80709277;background:#ffffff08;border-radius:50%;color:#dac8f1;cursor:pointer}
+.mx-intro-exit .mx-intro-mark{animation:mx-intro-away .55s ease forwards}.mx-intro-exit .mx-intro-word{animation:mx-intro-away .55s .08s ease forwards}
+@keyframes mx-logo-trace{0%{stroke-dashoffset:350;fill-opacity:0}65%{fill-opacity:.1}100%{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes mx-letter-rise{to{opacity:1;transform:translateY(0)}}
+@keyframes mx-sonic-wave{0%,100%{transform:scaleY(.35);opacity:.45}50%{transform:scaleY(1);opacity:1}}
+@keyframes mx-intro-away{to{opacity:0;transform:translateY(-12px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.mx-intro *{animation:none!important;opacity:1!important;transform:none!important}.mx-intro-mark path{stroke-dashoffset:0;fill-opacity:1}}
+.mx-intro[data-motion="false"] *{animation:none!important;opacity:1!important;transform:none!important}.mx-intro[data-motion="false"] .mx-intro-mark path{stroke-dashoffset:0;fill-opacity:1}
+@media(max-width:480px){.mx-intro-inner{padding:38px 20px 24px}.mx-intro-word{font-size:46px}.mx-intro-mark{width:86px;height:86px}}
+
+.mx-intro{font-family:'JUST Sans','Manrope','Segoe UI',sans-serif}.mx-intro-word-svg{display:block;width:260px;height:80px;margin:16px auto 10px}.mx-brand-glyph{opacity:0;animation:mx-glyph-in .7s ease forwards;animation-delay:calc(.35s + var(--n)*.075s)}.mx-intro-exit .mx-intro-word-svg{animation:mx-intro-away .55s .08s ease forwards}@keyframes mx-glyph-in{from{opacity:0}to{opacity:1}}
