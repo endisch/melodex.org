@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+runtime
+ciktilar
+*.pyc
+.env*
+ui/app.js
+ui/web.js
+ui/styles.css
+ui/editorial.css
