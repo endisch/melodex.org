@@ -1,10 +1,10 @@
 {
   "payload": {
-    "version": "1.0.2",
-    "url": "https://github.com/endisch/melodex-releases/releases/download/v1.0.2/Melodex-Setup-1.0.2-x64.exe",
-    "sha256": "95bf9541bd08f6ad1934074c1132563cb6be82292568738f9f975640ff240cff",
-    "size": 293578627,
+    "version": "1.1.0",
+    "url": "https://github.com/endisch/melodex-releases/releases/download/v1.1.0/Melodex-Setup-1.1.0-x64.exe",
+    "sha256": "d941630e5cbb92985352c9ee9aff0bb51e1929ee3463a4a0a2cba49e5b213a0d",
+    "size": 293818726,
     "notes": "Melodex Windows aranjman stüdyosu."
   },
-  "signature": "eNOUKZSbkrx01HxMdSeec3R2MtvZYRwAGEix7Ld6AcngGjSYwM4txgBqfp59+41XWhKAOLUORwnC23coeQQwDA=="
+  "signature": "tWpl84IweFbCda6YvTMs53CSx1BUYd7Ngm8vRNZ5zBAaN1SLqlkfemH3oCvA+elbyGhriETfrdVphNHZ232JBg=="
 }

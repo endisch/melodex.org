@@ -7,8 +7,8 @@
 [Setup]
 AppId={{A1502D25-15A7-4E72-A4B9-91E497F7E856}
 AppName=Melodex
-AppVersion=1.0.2
-AppVerName=Melodex 1.0.2
+AppVersion=1.1.0
+AppVerName=Melodex 1.1.0
 AppPublisher=Melodex
 AppPublisherURL=https://www.thendisch.com
 AppSupportURL=https://www.thendisch.com
@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir={#ReleaseDir}
-OutputBaseFilename=Melodex-Setup-1.0.2-x64
+OutputBaseFilename=Melodex-Setup-1.1.0-x64
 SetupIconFile=assets\melodex.ico
 UninstallDisplayIcon={app}\Melodex.exe
 WizardStyle=modern dark includetitlebar
@@ -42,17 +42,17 @@ Uninstallable=yes
 CloseApplications=yes
 RestartApplications=no
 SetupMutex=MelodexSetup1
-VersionInfoVersion=1.0.2.0
+VersionInfoVersion=1.1.0.0
 VersionInfoProductName=Melodex
 [Languages]
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 [Messages]
 turkish.ClickNext=Devam etmek için Devam et, çıkmak için İptal seçeneğini kullan.
-turkish.WelcomeLabel1=Şarkına yer aç.
+turkish.WelcomeLabel1=Şarkına yer aç
 turkish.WelcomeLabel2=Melodex’i bilgisayarına kuralım.%n%nŞarkı fikirlerin, ses kayıtların ve Suno hazırlıkların için tek bir çalışma alanı.%n%nPython veya ayrı bir tarayıcı kurmana gerek yok. Aranjman ve ses analizi bilgisayarında çalışır.%n%nHazırsan devam edelim.
 turkish.ButtonNext=Devam et >
 turkish.ButtonInstall=Melodex’i kur
-turkish.FinishedHeadingLabel=Stüdyon hazır.
+turkish.FinishedHeadingLabel=Stüdyon hazır
 turkish.FinishedLabel=Melodex bilgisayarına kuruldu.%n%nBir fikir yaz, sesini ekle ve şarkının aranjmanını birlikte şekillendirelim.
 [Tasks]
 Name: "desktopicon"; Description: "Masaüstüne Melodex kısayolu ekle"; GroupDescription: "Nasıl ulaşmak istersin?"; Flags: checkedonce
@@ -94,7 +94,7 @@ begin
     WizardForm.WizardBitmapImage2.Bitmap.LoadFromFile(FrameName);
   end;
   if BrandTick < 22 then
-    WizardForm.WelcomeLabel1.Caption := Copy('Şarkına yer aç.', 1, BrandTick);
+    WizardForm.WelcomeLabel1.Caption := Copy('Şarkına yer aç', 1, BrandTick);
 end;
 
 procedure ToggleSound(Sender: TObject);

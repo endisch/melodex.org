@@ -1,6 +1,7 @@
 """Arrangement alternatives, song-form plans, and contextual instrumentation ideas."""
 
 from __future__ import annotations
+from arrangement_styles import tailor_arrangements
 
 import re
 import hashlib
@@ -328,6 +329,7 @@ def build_creative_plan(genre: str, instruments: str, mood: str, rhythm: str, bp
             ),
         },
     ]
+    arrangements = tailor_arrangements(genre, instruments, lyrics, arrangements)
     return {
         "arrangements": arrangements,
         "compatible": _personalized_items(compatible, DEFAULT_PALETTE[0], instruments, context + "|compatible", profile),

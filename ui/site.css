@@ -276,3 +276,39 @@ html{color-scheme:light}body{margin:0;background:#eeedf3;font-family:'DM Sans','
 
 
 #melodex-designs .mx-brand img.mx-wordmark{width:141px!important;height:32px!important;object-fit:contain}
+
+/* App download is visible before the studio and alongside the introduction. */
+#melodex-designs .mx-app-download{display:flex;align-items:center;gap:16px;margin-top:24px;position:relative;z-index:1}
+#melodex-designs .mx-download-button,#melodex-designs .mx-header-download{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;border-radius:10px;min-height:46px;padding:11px 17px;background:var(--mx-accent);color:var(--mx-on);border:1px solid transparent}
+#melodex-designs .mx-download-button svg,#melodex-designs .mx-header-download svg{width:17px;height:17px;flex-shrink:0}
+#melodex-designs .mx-header-download{font-size:12px;min-height:38px;padding:8px 12px;background:var(--mx-soft);color:var(--mx-accent);border-color:var(--mx-line)}
+#melodex-designs .mx-download-button:hover,#melodex-designs .mx-header-download:hover{filter:brightness(.95)}
+#melodex-designs .mx-download-note{font-size:12px;line-height:1.5;color:var(--mx-muted)}
+#melodex-designs a:focus-visible{outline:3px solid var(--mx-accent);outline-offset:4px}
+#melodex-designs .mx-audio-symbol{width:26px;height:26px;object-fit:contain}
+@media(max-width:1100px){#melodex-designs .mx-top-links{display:none}}
+@media(max-width:780px){#melodex-designs .mx-header-download{display:none}}
+@media(max-width:380px){#melodex-designs .mx-app-download{gap:10px;align-items:flex-start;flex-direction:column}#melodex-designs .mx-download-note br{display:none}}
+
+/* Browse the full catalogue and edit a real Suno control plan. */
+#melodex-designs .mx-window button.mx-primary{background:var(--mx-accent);color:var(--mx-on)}
+#melodex-designs .mx-window .mx-secondary{color:var(--mx-text);text-decoration:none}
+#melodex-designs .mx-window button.mx-secondary{border:1px solid var(--mx-line);background:var(--mx-panel)}
+#melodex-designs .mx-window .mx-slider-presets button[aria-pressed=true]{background:var(--mx-accent);color:var(--mx-on);border-color:var(--mx-accent)}
+#melodex-designs .mx-window .mx-output-tabs button[aria-pressed=true]{background:var(--mx-accent);color:var(--mx-on);border-color:var(--mx-accent)}
+#melodex-designs .mx-genre-search-title{margin-top:20px}
+#melodex-designs input[data-genre-search]{width:100%;min-height:46px;padding:11px 13px;border:1px solid var(--mx-line);border-radius:9px;background:var(--mx-input);color:var(--mx-text);font:inherit;font-size:14px}
+#melodex-designs .mx-slider-intro{font-size:13px;line-height:1.8;color:var(--mx-muted);margin:15px 0}
+#melodex-designs .mx-slider-presets{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#melodex-designs .mx-slider-presets [aria-pressed=true]{background:var(--mx-accent);color:var(--mx-on);border-color:var(--mx-accent)}
+#melodex-designs .mx-slider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+#melodex-designs .mx-slider-control{border:1px solid var(--mx-line);border-radius:12px;background:var(--mx-panel);padding:18px}
+#melodex-designs .mx-slider-title{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#melodex-designs .mx-slider-title label{font-size:14px;font-weight:600}
+#melodex-designs .mx-slider-title label span{display:block;font-size:12px;font-weight:400;color:var(--mx-muted);margin-top:2px}
+#melodex-designs .mx-slider-title output{font-size:22px;font-weight:600;color:var(--mx-accent)}
+#melodex-designs .mx-slider-control input{height:36px!important;margin:14px 0 6px}
+#melodex-designs .mx-slider-control p{font-size:12px;line-height:1.7;color:var(--mx-muted)}
+#melodex-designs .mx-slider-disabled{opacity:.55}
+#melodex-designs [data-slider-reset]{margin:0 0 20px}
+@media(max-width:560px){#melodex-designs .mx-slider-grid{grid-template-columns:1fr}#melodex-designs input[data-genre-search]{font-size:16px}}

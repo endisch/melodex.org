@@ -21,8 +21,9 @@ BASE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
 if not getattr(sys, 'frozen', False):
     sys.path.insert(0, str(BASE))
 from project_store import atomic_write, read_project, save_project
+from window_chrome import TitleBar, ResizeFrame, icon
 
-VERSION = '1.0.2'
+VERSION = '1.1.0'
 PRODUCT = 'Melodex'
 
 
@@ -148,7 +149,7 @@ def main():
     parser.add_argument('--data-dir', type=Path)
     args = parser.parse_args()
     os.environ['QTWEBENGINE_CHROMIUM_FLAGS'] = os.environ.get('QTWEBENGINE_CHROMIUM_FLAGS', '') + ' --force-renderer-accessibility'
-    data = args.data_dir or Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'Melodex'
+    data = (args.data_dir or Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'Melodex').resolve()
     for folder in ('logs', 'sessions', 'browser'):
         (data / folder).mkdir(parents=True, exist_ok=True)
     handler = RotatingFileHandler(data / 'logs' / 'melodex.log', maxBytes=1_000_000, backupCount=2, encoding='utf-8')
@@ -184,22 +185,23 @@ def main():
             screen=app.primaryScreen().availableGeometry()
             background=QPixmap(screen.size());background.fill(QColor('#13101d'))
             super().__init__(None,Qt.FramelessWindowHint)
-            self.setWindowTitle('Melodex — Başlangıç')
+            self.setWindowTitle('Melodex Başlangıç')
             self.setGeometry(screen)
             self.born=time.monotonic();self.requested=bool(args.self_test);self.studio_ready=False;self.on_open=None
             self.settings=QSettings(str(data/'settings.ini'),QSettings.IniFormat)
             self.enabled=self.settings.value('brand_sound',True,type=bool)
             self.symbol=QPixmap(str(BASE/'windows/assets/symbol.png'))
-            self.letters=[QPixmap(str(BASE/f'windows/assets/letters/{i}.png')) for i in range(8)]
-            self.positions=json.loads((BASE/'windows/assets/letter-metrics.json').read_text())
+            self.letters=[QPixmap(str(BASE/f'windows/assets/letters/{i}.png')) for i in range(7)]
+            self.positions=json.loads((BASE/'windows/assets/letter-metrics.json').read_text())[:7]
             self.timer=QTimer(self);self.timer.timeout.connect(self.update);self.timer.start(16)
             self.hotspot=QPushButton('',self);self.hotspot.setAccessibleName('Melodex stüdyosunu aç')
             self.hotspot.setGeometry(screen.width()//2-210,screen.height()//2-230,420,360)
             self.hotspot.setCursor(Qt.PointingHandCursor);self.hotspot.setStyleSheet('QPushButton{background:transparent;border:0}')
             self.hotspot.clicked.connect(self.request_open)
-            self.skip=QLabel('<a href="studyo" style="color:#a295b2;text-decoration:none">Doğrudan stüdyoya ↗</a>',self)
+            self.skip=QLabel('<a href="studyo" style="color:#a295b2;text-decoration:none">Stüdyoya geç</a>',self)
             self.skip.setGeometry(65,screen.height()-68,220,35);self.skip.setTextInteractionFlags(Qt.TextBrowserInteraction);self.skip.linkActivated.connect(self.request_open)
-            self.mute=QPushButton('♪' if self.enabled else '×',self);self.mute.setGeometry(screen.width()-95,screen.height()-70,35,35)
+            self.mute=QPushButton('',self);self.mute.setGeometry(screen.width()-95,screen.height()-70,35,35)
+            self.mute.setIcon(icon('sound' if self.enabled else 'muted', '#bdb0d4'))
             self.mute.setAccessibleName('Açılış sesini aç veya kapat');self.mute.setToolTip('Açılış sesini aç veya kapat')
             self.mute.setStyleSheet('QPushButton{background:transparent;color:#a99bbb;border:0;font:18px "Segoe UI"}')
             self.mute.clicked.connect(self.toggle_sound)
@@ -229,7 +231,7 @@ def main():
         def toggle_sound(self):
             import winsound
             self.enabled=not self.enabled;self.settings.setValue('brand_sound',self.enabled)
-            self.mute.setText('♪' if self.enabled else '×')
+            self.mute.setIcon(icon('sound' if self.enabled else 'muted', '#bdb0d4'))
             if not self.enabled:winsound.PlaySound(None,winsound.SND_PURGE)
 
         def paintEvent(self,event):
@@ -247,9 +249,9 @@ def main():
                 fade=min(1,max(0,(elapsed-.40-i*.065)/.7));painter.setOpacity(fade)
                 painter.drawPixmap(int(cx-total*scale/2+metric['x']*scale),int(cy+38+10*(1-fade)),int(letter.width()*scale),int(letter.height()*scale),letter)
             painter.setOpacity(min(1,max(0,(elapsed-1.1)/.7)));painter.setPen(QColor('#b2a7bf'));painter.setFont(QFont('Segoe UI',11))
-            painter.drawText(int(cx-250),int(cy+154),500,30,Qt.AlignCenter,'Bir fikirden, senin şarkına.')
+            painter.drawText(int(cx-250),int(cy+154),500,30,Qt.AlignCenter,'Bir fikirden senin şarkına')
             painter.setOpacity(.65);painter.setPen(QColor('#6d5c80'));painter.drawLine(int(cx-140),int(cy+215),int(cx+140),int(cy+215))
-            painter.setPen(QColor('#9789a6'));painter.setFont(QFont('Segoe UI',9));message='Başlamak için logoya dokun' if self.studio_ready else 'Stüdyon hazırlanıyor…'
+            painter.setPen(QColor('#9789a6'));painter.setFont(QFont('Segoe UI',9));message='Başlamak için logoya dokun' if self.studio_ready else 'Stüdyon hazırlanıyor'
             painter.drawText(int(cx-250),int(cy+235),500,30,Qt.AlignCenter,message)
             painter.setOpacity(1);painter.setPen(QColor('#91879e'));painter.setFont(QFont('Segoe UI',9))
             painter.drawText(65,53,'MELODEX');painter.drawText(self.width()-245,53,'ARANJMAN STÜDYOSU')
@@ -260,7 +262,7 @@ def main():
 
     splash = BrandSplash()
     splash.showFullScreen()
-    splash.showMessage('Stüdyon hazırlanıyor…', Qt.AlignBottom | Qt.AlignHCenter, QColor('#c5bedf'))
+    splash.showMessage('Stüdyon hazırlanıyor', Qt.AlignBottom | Qt.AlignHCenter, QColor('#c5bedf'))
     app.processEvents()
     assets = BASE / 'desktop_ui' if getattr(sys, 'frozen', False) else BASE / 'windows/desktop_ui'
     startup = {}
@@ -305,6 +307,7 @@ def main():
 
     class UpdateSignals(QObject):
         finished = Signal(object)
+        progress = Signal(object)
 
     class Window(QMainWindow):
         def __init__(self):
@@ -318,50 +321,38 @@ def main():
             self.checking_update = False
             self.update_signals = UpdateSignals(self)
             self.update_signals.finished.connect(self.update_checked)
+            self.update_signals.progress.connect(self.update_progress)
             self.deadline = time.monotonic() + 60
             self.settings = QSettings(str(data / 'settings.ini'), QSettings.IniFormat)
-            self.setWindowTitle('Melodex — Aranjman Stüdyosu')
+            self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint | Qt.WindowMinimizeButtonHint | Qt.WindowMaximizeButtonHint | Qt.WindowCloseButtonHint)
+            self.setWindowTitle('Melodex Aranjman Stüdyosu')
             self.resize(1320, 920)
-            self.setMinimumSize(900, 680)
+            self.setMinimumSize(1040, 680)
             if self.settings.value('geometry'):
                 self.restoreGeometry(self.settings.value('geometry'))
             container = QWidget()
             layout = QVBoxLayout(container)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.setSpacing(0)
-            bar = QFrame()
-            bar.setObjectName('desktopBar')
-            row = QHBoxLayout(bar)
-            row.setContentsMargins(22, 12, 22, 12)
-            logo = QLabel()
-            logo.setPixmap(QPixmap(str(BASE / 'windows/assets/icon.png')).scaled(30, 30, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-            row.addWidget(logo)
-            brand = QLabel('melodex.  <span style="color:#a69cbe;font-size:12px">MASAÜSTÜ STÜDYO</span>')
-            brand.setObjectName('desktopBrand')
-            row.addWidget(brand)
-            row.addStretch()
+            callbacks = [('Yeni proje', self.new_project, 'Ctrl+N'), ('Proje aç', self.open_project, 'Ctrl+O'), ('Kaydet', self.save, 'Ctrl+S')]
+            self.title_bar = TitleBar(self, BASE, callbacks)
             self.actions = []
-            for label, callback, shortcut in [('Yeni proje', self.new_project, 'Ctrl+N'), ('Proje aç', self.open_project, 'Ctrl+O'), ('Kaydet', self.save, 'Ctrl+S')]:
-                button = QPushButton(label)
-                button.setAccessibleName(label)
-                button.setToolTip(f'{label} · {shortcut}')
-                button.clicked.connect(callback)
-                row.addWidget(button)
+            for label, callback, shortcut in callbacks:
                 action = QAction(label, self)
                 action.setShortcut(QKeySequence(shortcut))
                 action.triggered.connect(callback)
                 self.addAction(action)
                 self.actions.append(action)
-            help_button = QPushButton('?')
-            help_button.setAccessibleName('Melodex hakkında ve yardım')
-            help_button.clicked.connect(self.about)
-            row.addWidget(help_button)
-            self.sound_button = QPushButton('♪' if splash.enabled else '×')
-            self.sound_button.setAccessibleName('Açılış sesini aç veya kapat')
-            self.sound_button.setToolTip('Açılış sesini aç veya kapat')
-            self.sound_button.clicked.connect(self.toggle_sound)
-            row.addWidget(self.sound_button)
-            layout.addWidget(bar)
+            self.title_bar.help_button.clicked.connect(self.about)
+            self.title_bar.sound_button.clicked.connect(self.toggle_sound)
+            self.title_bar.motion_button.clicked.connect(self.toggle_motion)
+            self.title_bar.theme_picker.currentTextChanged.connect(self.select_theme)
+            self.title_bar.update_button.clicked.connect(lambda: self.check_updates(manual=True))
+            self.title_bar.sound_enabled = splash.enabled
+            self.title_bar.refresh_icons()
+            self.sound_button = self.title_bar.sound_button
+            self.windowTitleChanged.connect(lambda _: self.title_bar.set_project(self.path.stem if self.path else 'Yeni proje'))
+            layout.addWidget(self.title_bar)
             self.view = QWebEngineView()
             self.profile = QWebEngineProfile('Melodex', self)
             self.profile.setPersistentStoragePath(str(data / 'browser'))
@@ -378,10 +369,12 @@ def main():
             self.page.loadFinished.connect(self.loaded)
             layout.addWidget(self.view, 1)
             self.setCentralWidget(container)
-            self.statusBar().showMessage('Bilgisayarında çalışıyor · Seslerin kendiliğinden internete gönderilmez')
-            self.setStyleSheet('''QMainWindow{background:#f8f7fb} QFrame#desktopBar{background:#201b31;border-bottom:1px solid #3b3252}
-              QLabel#desktopBrand{color:#fff;font:700 21px "Segoe UI"} QPushButton{background:#332b48;color:#f1ecff;border:1px solid #4b3e66;border-radius:7px;padding:8px 15px;font:600 12px "Segoe UI"}
-              QPushButton:hover{background:#4b3b6b} QPushButton:focus{border:2px solid #b8a4ff} QStatusBar{background:#f1eef8;color:#635b74;font:11px "Segoe UI"}''')
+            self.statusBar().showMessage('Bilgisayarında çalışıyor Seslerin kendiliğinden internete gönderilmez')
+            self.resize_frame = ResizeFrame(self)
+            self.statusBar().setSizeGripEnabled(False)
+            self.chrome_timer = QTimer(self)
+            self.chrome_timer.timeout.connect(self.refresh_chrome)
+            self.chrome_timer.start(1000)
             self.view.load(QUrl(backend.origin))
             self.ready_timer = QTimer(self)
             self.ready_timer.timeout.connect(self.check_ready)
@@ -394,6 +387,40 @@ def main():
                 self.update_timer=QTimer(self)
                 self.update_timer.timeout.connect(self.check_updates)
                 self.update_timer.start(6*60*60*1000)
+
+        def nativeEvent(self, event_type, message):
+            if hasattr(self, 'resize_frame'):
+                result = self.resize_frame.hit_test(message)
+                if result is not None:
+                    return result
+            return super().nativeEvent(event_type, message)
+
+        def select_theme(self, theme):
+            self.title_bar.set_theme(theme)
+            self.page.runJavaScript("(() => {const p=document.querySelector('.mx-theme-picker');if(p){p.value=" + json.dumps(theme) + ";p.dispatchEvent(new Event('change',{bubbles:true}));}})()")
+
+        def toggle_motion(self):
+            self.page.runJavaScript("document.querySelector('[data-motion-toggle]')?.click()")
+            self.refresh_chrome()
+
+        def refresh_chrome(self):
+            if not self.initialized:
+                return
+            self.page.runJavaScript('JSON.stringify(window.melodexDesktop?.chrome())', self.sync_chrome)
+
+        def sync_chrome(self, state):
+            if isinstance(state, str):
+                try:
+                    state = json.loads(state)
+                except ValueError:
+                    return
+            if not isinstance(state, dict):
+                return
+            self.title_bar.set_theme(state.get('theme', 'Stüdyo'))
+            motion = bool(state.get('motion', True))
+            if motion != self.title_bar.motion_enabled:
+                self.title_bar.motion_enabled = motion
+                self.title_bar.refresh_icons()
 
         def loaded(self, ok):
             if not ok:
@@ -425,7 +452,7 @@ def main():
             if not self.initialized:return
             if getattr(self,'opened',False):return
             self.opened=True
-            self.show();splash.finish(self)
+            self.show();self.view.setFocus(Qt.OtherFocusReason);splash.finish(self)
             if args.self_test:
                 QTimer.singleShot(500,self.self_test)
             elif (data/'recovery.melodex').exists():
@@ -440,33 +467,56 @@ def main():
                     if answer==QMessageBox.Yes:self.load_path(data/'recovery.melodex',recovered=True)
 
         def about(self):
-            QMessageBox.information(self, 'Melodex hakkında', f'Melodex {VERSION} · Windows 64 bit\n\nŞarkı fikrini, aranjmanı ve Suno metinlerini aynı yerde hazırla.\nCtrl+S: Projeyi sesleriyle kaydet\nCtrl+O: Proje aç · Ctrl+N: Yeni proje\nEscape: Sesi durdur\n\nAranjman ve ses analizi bu bilgisayarda çalışır. Şarkı üretimi Suno’da yapılır. Mikrofon yalnızca onay verdiğinde açılır.\nSon çalışma 45 saniyede bir yerel kurtarma kopyasına yazılır.\n\nQt/PySide6 LGPL, Chromium, FFmpeg ve diğer bileşenlerin lisansları uygulamanın lisanslar klasöründedir.')
+            QMessageBox.information(self, 'Melodex hakkında', f'Melodex {VERSION} Windows 64 bit\n\nŞarkı fikrini, aranjmanı ve Suno metinlerini aynı yerde hazırla.\nCtrl+S: Projeyi sesleriyle kaydet\nCtrl+O: Proje aç Ctrl+N: Yeni proje\nEscape: Sesi durdur\n\nAranjman ve ses analizi bu bilgisayarda çalışır. Şarkı üretimi Suno’da yapılır. Mikrofon yalnızca onay verdiğinde açılır.\nSon çalışma 45 saniyede bir yerel kurtarma kopyasına yazılır.\n\nQt/PySide6 LGPL, Chromium, FFmpeg ve diğer bileşenlerin lisansları uygulamanın lisanslar klasöründedir.')
 
         def toggle_sound(self):
             splash.toggle_sound()
-            self.sound_button.setText('♪' if splash.enabled else '×')
+            self.title_bar.sound_enabled = splash.enabled
+            self.title_bar.refresh_icons()
             self.statusBar().showMessage('Açılış sesi açık.' if splash.enabled else 'Açılış sesi kapalı. Sonraki açılışta da sessiz kalacak.')
 
-        def check_updates(self):
+        def check_updates(self, manual=False):
+            if self.pending_update:
+                self.statusBar().showMessage('Yeni sürüm indirildi. Uygulamayı kapattığında kurulacak. Kaydettiğin projeler korunur.')
+                return
             if self.checking_update:
                 return
-            self.checking_update=True
+            self.checking_update = True
+            self.title_bar.update_button.setText('Denetleniyor')
+            self.title_bar.update_button.setEnabled(False)
             def worker():
                 try:
                     from updater import check_and_stage
-                    key=bytes.fromhex((BASE/'windows/update-public-key.hex').read_text().strip())
-                    result=check_and_stage(VERSION,key,data/'updates')
-                    self.update_signals.finished.emit(result)
+                    key = bytes.fromhex((BASE / 'windows/update-public-key.hex').read_text().strip())
+                    result = check_and_stage(VERSION, key, data / 'updates', on_progress=self.update_signals.progress.emit)
+                    self.update_signals.finished.emit({'ok': True, 'update': result})
                 except Exception:
                     logging.warning('Update check unavailable; keeping installed version')
-                    self.update_signals.finished.emit(None)
-            threading.Thread(target=worker,name='Melodex-updates',daemon=True).start()
+                    self.update_signals.finished.emit({'ok': False})
+            threading.Thread(target=worker, name='Melodex-updates', daemon=True).start()
 
-        def update_checked(self,result):
-            self.checking_update=False
-            if result:
-                self.pending_update=result
-                self.statusBar().showMessage('Yeni Melodex sürümü hazır. Uygulamayı kapattığında kurulacak; projelerin korunur.')
+        def update_progress(self, progress):
+            if progress.get('state') == 'downloading':
+                percent = min(100, int(progress['received'] * 100 / progress['size']))
+                self.title_bar.update_button.setText(f'İndiriliyor %{percent}')
+                self.title_bar.update_button.setToolTip(f"Melodex {progress['version']} arka planda indiriliyor")
+
+        def update_checked(self, result):
+            self.checking_update = False
+            self.title_bar.update_button.setEnabled(True)
+            if not result.get('ok'):
+                self.title_bar.update_button.setText('Güncellemeler')
+                self.title_bar.update_button.setToolTip('Şu anda bağlantı kurulamadı. Yeniden denemek için tıkla')
+                self.statusBar().showMessage('Güncelleme bağlantısı şu anda kullanılamıyor. Stüdyoda çalışmaya devam edebilirsin.')
+            elif result.get('update'):
+                self.pending_update = result['update']
+                self.title_bar.update_button.setText('Güncelleme hazır')
+                self.title_bar.update_button.setToolTip('Uygulamayı kapattığında yeni sürüm kurulacak')
+                self.statusBar().showMessage('Yeni Melodex sürümü hazır. Uygulamayı kapattığında kurulacak. Projelerin korunur.')
+            else:
+                self.title_bar.update_button.setText('Güncel')
+                self.title_bar.update_button.setToolTip(f'Melodex {VERSION} güncel. Yeniden denetlemek için tıkla')
+                self.statusBar().showMessage(f'Melodex {VERSION} güncel')
 
         def permission(self, permission):
             url = permission.origin()
@@ -492,7 +542,7 @@ def main():
                 return
             request.setDownloadDirectory(str(Path(path).parent))
             request.setDownloadFileName(Path(path).name)
-            request.stateChanged.connect(lambda _state: self.statusBar().showMessage('Referans sesi kaydedildi.' if request.state() == request.DownloadCompleted else 'Ses dosyası kaydediliyor…'))
+            request.stateChanged.connect(lambda _state: self.statusBar().showMessage('Referans sesi kaydedildi.' if request.state() == request.DownloadCompleted else 'Ses dosyası kaydediliyor'))
             request.accept()
 
         def snapshot(self, callback):
@@ -521,8 +571,8 @@ def main():
                 backend.save(path, state)
                 self.path = path
                 self.saved = json.dumps(state, sort_keys=True, ensure_ascii=False)
-                self.setWindowTitle(f'{path.stem} — Melodex')
-                self.statusBar().showMessage(f'Projen sesleriyle birlikte kaydedildi · {path.name}')
+                self.setWindowTitle(f'{path.stem} Melodex')
+                self.statusBar().showMessage(f'Projen sesleriyle birlikte kaydedildi {path.name}')
                 if after:
                     after()
             self.snapshot(write)
@@ -559,7 +609,7 @@ def main():
                 self.page.runJavaScript(script)
                 self.path = None if recovered else path
                 self.saved = '' if recovered else json.dumps(state, sort_keys=True, ensure_ascii=False)
-                self.setWindowTitle(('Kurtarılan çalışma' if recovered else path.stem) + ' — Melodex')
+                self.setWindowTitle(('Kurtarılan çalışma' if recovered else path.stem) + ' Melodex')
                 self.statusBar().showMessage('Projen açıldı. Kaynak ses ve çıktılar hazır.')
             except Exception as error:
                 logging.exception('Project load failed')
@@ -573,7 +623,7 @@ def main():
                 self.path = None
                 self.saved = ''
                 self.page.runJavaScript("window.melodexDesktop.restore({theme:'Stüdyo',mode:'idea',form:{}},null)")
-                self.setWindowTitle('Yeni proje — Melodex')
+                self.setWindowTitle('Yeni proje Melodex')
             self.confirm_then(clear)
 
         def autosave(self):
@@ -672,8 +722,23 @@ def main():
                       sameState:snapshot()===saved,sameEditor:w.querySelector('[data-output-text]')===output&&output.value===edited,
                       sameNodes:nodes.every(n=>n.isConnected)});
                   }
+                  w.querySelector('[data-tab="sliders"]').click();
+                  const sliders=[...w.querySelectorAll('[data-suno-slider]')];
+                  const variety=w.querySelector('[data-suno-slider="variety"]');
+                  variety.value='37';variety.dispatchEvent(new Event('input',{bubbles:true}));
+                  picker.value='Stüdyo';picker.dispatchEvent(new Event('change',{bubbles:true}));
+                  const sliderThemePreserved=w.querySelector('[data-suno-slider="variety"]')===variety&&variety.value==='37';
+                  picker.value='İmza';picker.dispatchEvent(new Event('change',{bubbles:true}));
+                  const savedSliders=JSON.parse(window.melodexDesktop.snapshot()).result.slider_plan;
+                  w.querySelector('[data-tab="style"]').click();
+                  const editedPromptPreserved=w.querySelector('[data-output-text]').value===edited;
+                  w.querySelector('[data-tab="sliders"]').click();
+                  w.querySelector('[data-output]').scrollIntoView({block:'start',behavior:'instant'});
                   return JSON.stringify({ready:window.melodexDesktop.ready(),choices:w.querySelector('[data-other-genre]').options.length,
-                    output:!!output.value,theme:w.dataset.theme,restoredTheme,themes,workspaces:document.querySelectorAll('[data-design]').length});
+                    output:!!output.value,theme:w.dataset.theme,restoredTheme,themes,workspaces:document.querySelectorAll('[data-design]').length,
+                    quickGenres:w.querySelectorAll('[data-genres] button').length,search:!!w.querySelector('[data-genre-search]'),
+                    sliders:{count:sliders.length,changed:savedSliders.controls.find(c=>c.id==='variety').value===37,
+                      themePreserved:sliderThemePreserved,editedPromptPreserved}});
                 })()""", lambda raw:self.finish_ui_test(report,raw)))
             except Exception as error:
                 report['error']=str(error)
@@ -686,10 +751,31 @@ def main():
                 assert ui['ready'] and ui['output'] and ui['choices']>=270
                 assert ui['workspaces']==1 and ui['restoredTheme']=='Akış'
                 assert all(t['applied'] and t['sameLayout'] and t['sameState'] and t['sameEditor'] and t['sameNodes'] for t in ui['themes'])
+                assert ui['quickGenres'] >= 16 and ui['search']
+                assert ui['sliders']['count'] == 4 and all(ui['sliders'][key] for key in ('changed', 'themePreserved', 'editedPromptPreserved'))
+                assert self.windowFlags() & Qt.FramelessWindowHint
+                self.sync_chrome({'theme': ui['theme'], 'motion': True})
+                report['native_window'] = {'frameless': True, 'resize_edges': 8, 'theme': self.title_bar.theme,
+                                           'window_controls': all(b.isEnabled() for b in (self.title_bar.min_button, self.title_bar.max_button, self.title_bar.close_button))}
                 report.update(ok=True,ui=ui)
-                self.grab().save(str(Path(args.self_test).with_suffix('.png')))
+                # Let Chromium submit the resized and recolored frame before capturing it.
+                QTimer.singleShot(900, lambda: self.capture_test(report))
+                return
             except Exception as error:
                 report['error']=str(error)
+            self.finish_test(report)
+
+        def capture_test(self, report):
+            report['geometry'] = {'window': [self.width(), self.height()], 'view': [self.view.width(), self.view.height()],
+                                  'native_edge_resizing': True,
+                                  'children': [[c.metaObject().className(), c.x(), c.y(), c.width(), c.height()] for c in self.view.findChildren(QWidget)]}
+            self.grab().save(str(Path(args.self_test).with_suffix('.png')))
+            self.page.runJavaScript('JSON.stringify({width:innerWidth,height:innerHeight,body:document.body.clientWidth,root:document.querySelector("[data-design]").getBoundingClientRect().width})', lambda metrics: self.capture_metrics(report, metrics))
+
+        def capture_metrics(self, report, metrics):
+            report['viewport'] = json.loads(metrics) if metrics else None
+            if not report['viewport'] or report['viewport']['width'] != self.view.width() or report['viewport']['height'] != self.view.height():
+                report.update(ok=False, error='Browser viewport does not match the application window')
             self.finish_test(report)
 
         def finish_test(self, report):

@@ -1,5 +1,6 @@
   // Added only to the packaged desktop UI; no native filesystem bridge is exposed.
   window.melodexDesktop = Object.freeze({
+    chrome: () => ({theme:state.theme,motion:!root.classList.contains('mx-motion-paused')}),
     ready: () => state.ready && !state.busy && !state.recording,
     snapshot: () => {
       if (!state.ready || state.busy || state.recording) return null;
@@ -19,12 +20,14 @@
       changeTheme(saved.theme||'Stüdyo');const w=current(),f=saved.form||{};
       w.querySelector('[data-brief]').value=String(f.brief||'');
       w.querySelector('[id$="-lyrics"]').value=String(f.lyrics||'');
+      w.dataset.tempoEdited=f.auto_tempo===true?'false':'true';w.dataset.rhythmEdited=f.auto_rhythm===true?'false':'true';
       w.querySelector('[data-tempo]').value=Math.max(40,Math.min(240,Number(f.target_bpm)||96));
       w.querySelector('[data-vocal]').value=f.vocal_choice||'';
       w.querySelector('[data-rhythm]').value=f.rhythm||'Pop / 4-4';
-      const label=String(saved.genre||'Türkçe pop');
+      const label=String(saved.genre||'Fikre göre');
       w.querySelectorAll('[data-genres] button').forEach(n=>n.setAttribute('aria-pressed',String(n.textContent.trim()===label)));
       w.querySelector('[data-other-genre]').value=w.querySelector('[data-genres] [aria-pressed=true]')?'':label;
+      if(w.querySelector('[data-genre-search]'))w.querySelector('[data-genre-search]').value='';
       if(w.querySelector('[data-genre-family]')){w.querySelector('[data-genre-family]').value=saved.family||'';fillGenreOptions(w,saved.family||'',w.querySelector('[data-other-genre]').value);}
       w.querySelector('[data-fusion]').value=saved.fusion||'';
       const m=['idea','lyrics','audio','recording'].includes(saved.mode)?saved.mode:'idea';

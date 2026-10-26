@@ -6,9 +6,10 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from project_store import read_project, save_project
-from updater import canonical, verify_manifest, verified_file, version_tuple
+from updater import canonical, check_and_stage, verify_manifest, verified_file, version_tuple
 
 
 class DesktopSafetyTests(unittest.TestCase):
@@ -44,5 +45,35 @@ class DesktopSafetyTests(unittest.TestCase):
             self.assertTrue(verified_file(path,payload))
             path.write_bytes(b'changed')
             self.assertFalse(verified_file(path,payload))
+
+    def test_background_update_progress_cache_and_tamper_rejection(self):
+        key = Ed25519PrivateKey.generate()
+        public = key.public_key().public_bytes_raw()
+        installer = b'MZ' + b'x' * 1_000_000
+        payload = {'version': '1.0.3', 'url': 'https://github.com/endisch/melodex-releases/releases/download/v1.0.3/Melodex-Setup-1.0.3-x64.exe',
+                   'size': len(installer), 'sha256': hashlib.sha256(installer).hexdigest()}
+        manifest = json.dumps({'payload': payload, 'signature': base64.b64encode(key.sign(canonical(payload))).decode()}).encode()
+        def response(content, url):
+            stream = io.BytesIO(content)
+            stream.url = url
+            return stream
+        with tempfile.TemporaryDirectory() as folder:
+            progress = []
+            with patch('updater.urllib.request.urlopen', side_effect=[response(manifest, 'https://www.thendisch.com/updates/windows.json'), response(installer, payload['url'])]):
+                target, info = check_and_stage('1.0.2', public, folder, on_progress=progress.append)
+            self.assertTrue(verified_file(target, info))
+            self.assertEqual(progress[0]['received'], 0)
+            self.assertEqual(progress[-1]['received'], len(installer))
+            with patch('updater.urllib.request.urlopen', return_value=response(manifest, 'https://www.thendisch.com/updates/windows.json')) as request:
+                cached, _ = check_and_stage('1.0.2', public, folder)
+                self.assertEqual(cached, target)
+                self.assertEqual(request.call_count, 1)
+            with patch('updater.urllib.request.urlopen', return_value=response(manifest, 'https://www.thendisch.com/updates/windows.json')):
+                self.assertIsNone(check_and_stage('1.0.3', public, folder))
+        with tempfile.TemporaryDirectory() as folder:
+            with patch('updater.urllib.request.urlopen', side_effect=[response(manifest, 'https://www.thendisch.com/updates/windows.json'), response(b'bad', payload['url'])]):
+                with self.assertRaises(ValueError):
+                    check_and_stage('1.0.2', public, folder)
+            self.assertEqual(list(Path(folder).iterdir()), [])
 
 if __name__=='__main__':unittest.main()

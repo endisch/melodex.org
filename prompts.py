@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from sliders import recommend_sliders
+from sliders import recommend_sliders, recommend_slider_plan
 
 STYLE_LIMIT = 1000
 LYRICS_LIMIT = 5000
@@ -153,6 +153,29 @@ def join_limited(parts: list[tuple[str, int]], limit: int) -> str:
     return ", ".join(result)[:limit]
 
 
+def join_style_sections(parts, limit=STYLE_LIMIT):
+    """Use spare room and shorten at clause boundaries, never mid-instruction."""
+    values = [(clean(value), budget) for value, budget in parts if clean(value)]
+    full = ', '.join(value for value, _ in values)
+    if len(full) <= limit:
+        return full
+    result = []
+    for value, budget in values:
+        remaining = limit - len(', '.join(result)) - (2 if result else 0)
+        target = min(budget, remaining)
+        selected = []
+        for clause in re.split(r'\s*[,;]\s*', value):
+            candidate = ', '.join(selected + [clause])
+            if len(candidate) > target:
+                break
+            selected.append(clause)
+        if selected:
+            result.append(', '.join(selected))
+        elif len(value) <= remaining:
+            result.append(value)
+    return ', '.join(result)
+
+
 def suggest_gear(instruments: str, vocals: str = "") -> str:
     items = [clean(x) for x in re.split(r"[,;\n]", instruments) if clean(x)]
     if clean(vocals) and not any(x in vocals.lower() for x in ("instrumental", "enstrümantal", "no vocal")):
@@ -272,19 +295,19 @@ def _section_detail(kind: str, vocal_character: str, vocal_delivery: str,
     if kind == "intro":
         return f"{pulse}; {primary}; {secondary}; intimate dry studio image, motif established with strict headroom"
     if kind == "verse":
-        return (f"Dynamic drop to -6 dB; {pulse}; restrained {clean(mood)} texture; {vocal}; "
+        return (f"Restrained verse; {pulse}; restrained {clean(mood)} texture; {vocal}; "
                 f"{primary}; close-mic breath and pick transients remain audible")
     if kind == "pre":
-        return (f"Controlled crescendo +3 dB; tighter subdivision and rising register; {secondary} enters gradually; "
+        return (f"Gradual crescendo; tighter subdivision and rising register; {secondary} enters gradually; "
                 f"elastic vocal timing, consonants forward, short fill into chorus")
     if kind == "chorus":
         return (f"Dynamic burst; full-spectrum arrangement and wider stereo field; {primary}; {secondary}; "
-                f"strong downbeats, gritty open vocal projection, hook doubled with controlled saturation")
+                f"strong downbeats, clear expressive lead phrasing, hook doubled with controlled saturation")
     if kind == "bridge":
         return (f"8-bar contrasting studio break; {primary} develops the main motif; {secondary} answers sparsely; "
                 f"reduced texture, harmonic tension, rebuild toward final chorus")
-    return (f"Dynamic fade to -10 dB; strip back to {primary}; exhausted intimate delivery; "
-            f"unresolved final cadence, short dry decay into absolute studio silence")
+    return (f"Gradually reduce the arrangement; strip back to {primary}; gentle expressive delivery; "
+            f"resolve the main motif and allow a natural final decay")
 
 
 def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
@@ -302,7 +325,7 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
     signatures = [_stanza_signature(lines[1:] if lines and re.fullmatch(r"\[[^]]+\]", lines[0].strip()) else lines)
                   for lines in stanza_lines]
     repeated = {signature for signature in signatures if signature and signatures.count(signature) > 1}
-    instrument_cues = technical_instruments(instruments)
+    instrument_cues = [clean(item) for item in instruments.split(",") if clean(item)]
     out = []
     if meter_cue:
         out.extend((f"[{meter_cue}]", ""))
@@ -365,7 +388,7 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
                   gear: str = "", arrangement: str = "", line_cues: bool = True,
                   has_audio: bool = True, mix_chain: str = "", creativity: str = "Dengeli",
                   rhythm_reference: bool = False, song_traffic: str = "",
-                  meter_override: str = "") -> dict[str, str]:
+                  meter_override: str = "", brief: str = "", include_gear: bool = False) -> dict:
     genre, instruments, mood, vocals, production, extra = (
         studio_safe(value) for value in (genre, instruments, mood, vocals, production, extra)
     )
@@ -379,31 +402,24 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
     else:
         meter_style, meter_cue = meter_directives(rhythm)
         rhythm_prompt = RHYTHM_TAGS.get(rhythm, clean(rhythm))
-    instrument_items = [clean(item) for item in re.split(r"[,;\n]", instruments) if clean(item)]
-    instrument_details = technical_instruments(instruments)
-    instrument_block = (instruments + "; " + "; ".join(instrument_details[:2])
-                        if len(instrument_items) > 5 else "; ".join(instrument_details))
-    gear_lines = [clean(line) for line in gear.splitlines() if clean(line)]
-    vocal_chain = next((line.split(":", 1)[-1].strip() for line in gear_lines
-                        if any(word in line.split(":", 1)[0].casefold() for word in ("vocal", "voice", "ses"))),
-                       "Neumann U 47 tube microphone into Neve 1073 preamp")
-    production_block = "; ".join(x for x in (
-        genre, production, "Mix/master: " + mix_chain if clean(mix_chain) else ""
-    ) if clean(x))
-    rhythm_block = "; ".join(x for x in (
-        meter_style, rhythm_prompt, f"{bpm} BPM", mood
-    ) if clean(x))
-    vocal_block = "; ".join(x for x in (
-        "Vocal chain: " + vocal_chain, vocals, vocal_character, vocal_delivery
-    ) if clean(x))
-    parts = [
-        ("isolated dry studio recording, close-miked ensemble, strict headroom, focused direct sound", 95),
-        (production_block, 245), (rhythm_block, 245), (instrument_block or instruments, 330),
-        (vocal_block, 245),
-        ("Song form: " + clean(song_traffic) if clean(song_traffic) else "", 130),
-        (arrangement, 130), (extra, 90),
-    ]
-    style = join_limited(parts, STYLE_LIMIT)
+    instrumental = any(term in vocals.casefold() for term in ('instrumental', 'no vocals', 'no lead vocal'))
+    if instrumental:
+        arrangement = re.sub(r'\b(?:lead )?vocal\b', 'lead melody', arrangement, flags=re.I)
+        arrangement = arrangement.replace('ad-libs', 'instrumental fills')
+    rhythm_block = '; '.join(x for x in (f'{bpm} BPM', meter_style, rhythm_prompt, mood) if clean(x))
+    specific_character = vocal_character.replace('focused midrange, natural breath texture, stable pitch center', '').strip(' ,;')
+    vocal_block = 'Instrumental performance with a clear lead motif' if instrumental else '; '.join(x for x in (vocals, specific_character, vocal_delivery) if clean(x))
+    parts = [(genre, 145), (rhythm_block, 190),
+             ('Instruments: ' + instruments, 230), (vocal_block, 175),
+             ('Arrangement: ' + arrangement if clean(arrangement) else '', 190),
+             ('Production: ' + production if clean(production) else '', 160),
+             ('Song form: ' + clean(song_traffic) if clean(song_traffic) else '', 160)]
+    if include_gear:
+        parts.append(('Recording detail: ' + clean(gear) + '; ' + mix_chain, 130))
+    direction = clean(extra).removeprefix('Creative direction: ')
+    if direction and direction != 'coherent arrangement, memorable melodic motif, natural musical dynamics' and direction not in production:
+        parts.append((direction, 150))
+    style = join_style_sections(parts, STYLE_LIMIT)
     structured = build_lyrics_prompt(lyrics, vocal_character, vocal_delivery, arrangement, line_cues,
                                      meter_cue=meter_cue, song_traffic=song_traffic,
                                      instruments=instruments, rhythm=rhythm_prompt, bpm=bpm,
@@ -413,6 +429,8 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
                                          meter_cue=meter_cue, song_traffic=song_traffic,
                                          instruments=instruments, rhythm=rhythm_prompt, bpm=bpm,
                                          mood=mood, production=production)
+    if instrumental:
+        structured = '[Instrumental]\n' + (f'[{meter_cue}]\n' if meter_cue else '') + '[Arrangement: ' + clip_words(arrangement or 'develop the main motif with contrasting sections', 350) + ']\n[End]'
     raw_lyrics = lyrics.strip()
     lyrics_truncated = False
     if len(structured) > LYRICS_LIMIT and len(raw_lyrics) <= LYRICS_LIMIT:
@@ -432,7 +450,9 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
         guide = "Ses yüklemesi gerekmez. "
     guide += "Custom modunda Style Prompt'u Styles alanına, Lyrics Prompt'u Lyrics alanına yapıştırın. Teknik ve ekipman tarifleri yaratıcı yönlendirmedir; Suno bunları birebir uygulamayabilir."
     guide += f" Çıktılar Style için {STYLE_LIMIT}, Lyrics için {LYRICS_LIMIT} karakter sınırına göre hazırlanmıştır."
+    slider_plan = recommend_slider_plan(has_audio, preserve, creativity, rhythm_reference=rhythm_reference)
     sliders = recommend_sliders(has_audio, preserve, creativity, rhythm_reference=rhythm_reference)
-    return {"style": style, "lyrics": structured, "sliders": sliders, "guide": guide,
+    return {"style": style, "lyrics": structured, "sliders": sliders, "slider_plan": slider_plan, "guide": guide,
+            "instrumental": instrumental,
             "style_limit": STYLE_LIMIT, "lyrics_limit": LYRICS_LIMIT,
             "lyrics_truncated": lyrics_truncated}

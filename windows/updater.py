@@ -45,7 +45,7 @@ def verified_file(path, payload):
         return hashlib.file_digest(file, 'sha256').hexdigest() == payload['sha256']
 
 
-def check_and_stage(current, public_key, directory, url=FEED):
+def check_and_stage(current, public_key, directory, url=FEED, on_progress=None):
     if urlsplit(url).scheme != 'https':
         raise ValueError('Güvenli bağlantı gerekiyor.')
     request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 MelodexUpdater/1.0', 'Cache-Control': 'no-cache'})
@@ -68,11 +68,15 @@ def check_and_stage(current, public_key, directory, url=FEED):
             if urlsplit(response.url).scheme != 'https' or urlsplit(response.url).hostname not in {'github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'}:
                 raise ValueError('İndirme adresi doğrulanamadı.')
             count = 0
+            if on_progress:
+                on_progress({'state': 'downloading', 'version': payload['version'], 'received': 0, 'size': payload['size']})
             while chunk := response.read(1024*1024):
                 count += len(chunk)
                 if count > payload['size']:
                     raise ValueError('Güncellemenin boyutu değişti.')
                 stream.write(chunk)
+                if on_progress:
+                    on_progress({'state': 'downloading', 'version': payload['version'], 'received': count, 'size': payload['size']})
         if not verified_file(temporary, payload):
             raise ValueError('İndirilen güncellemenin doğrulaması başarısız.')
         os.replace(temporary, target)

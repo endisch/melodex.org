@@ -141,6 +141,25 @@ def http_error(error):
     return jsonify(ok=False, message=messages.get(error.code, 'İstek tamamlanamadı.')), error.code
 
 
+
+@app.get('/download/windows')
+def download_windows():
+    """Stable public link following the release that is currently advertised."""
+    try:
+        payload = json.loads((ROOT / 'ui/updates/windows.json').read_text(encoding='utf-8'))['payload']
+        version = payload['version']
+        import re
+        if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+            raise ValueError('Invalid version')
+        expected = f'https://github.com/endisch/melodex-releases/releases/download/v{version}/Melodex-Setup-{version}-x64.exe'
+        if payload['url'] != expected:
+            raise ValueError('Invalid release source')
+        response = redirect(expected, code=302)
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except (OSError, ValueError, KeyError, TypeError):
+        return {'ok': False, 'message': 'Kurulum dosyası şu anda hazır değil. Biraz sonra yeniden dene.'}, 503
+
 @app.get('/api/health')
 def health():
     return jsonify(ok=True, application='melodex', version='1.0.0')

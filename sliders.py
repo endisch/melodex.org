@@ -1,32 +1,35 @@
-"""Transparent starting-point recommendations for Suno controls."""
-
+"""Editable starting points for Suno's creative controls."""
 from __future__ import annotations
 
+PROFILES = {
+    'Talimatlara sadık': {'variety': 0, 'weirdness': 25, 'style_influence': 85},
+    'Dengeli': {'variety': 20, 'weirdness': 50, 'style_influence': 75},
+    'Deneysel': {'variety': 55, 'weirdness': 70, 'style_influence': 55},
+}
 
-def recommend_sliders(has_audio: bool, preserve: str, creativity: str, rhythm_reference: bool = False) -> str:
-    profiles = {
-        "Talimatlara sadık": (5, 30, 85),
-        "Dengeli": (20, 50, 75),
-        "Deneysel": (50, 70, 55),
-    }
-    variety, weirdness, style = profiles.get(creativity, profiles["Dengeli"])
-    lines = [
-        f"Yaratıcı hedef: {creativity}",
-        "Önerilen model: v6 (hesabınızda varsa).",
-        f"Variety: %{variety} — ayrıntılı stil ve ekipman talimatlarını korumak için başlangıç değeri.",
-        f"Weirdness: %{weirdness} — bu sürgü arayüzünüzde görünüyorsa kullanın.",
-        f"Style Influence: %{style} — bu sürgü arayüzünüzde görünüyorsa kullanın.",
+def recommend_slider_plan(has_audio, preserve='Dengeli', creativity='Dengeli', rhythm_reference=False):
+    selected = creativity if creativity in PROFILES else 'Dengeli'
+    audio = 80 if rhythm_reference else {'Melodiyi koru': 80, 'Dengeli': 55, 'Tarza öncelik ver': 30}.get(preserve, 55)
+    definitions = [
+        ('variety', 'Çeşitlilik', 'Variety', 'Düşük değer yazdığın stil tarifini korur. Yükselttikçe Suno daha fazla farklılık dener.'),
+        ('weirdness', 'Deneysellik', 'Weirdness', 'Daha güvenli bir yorumdan alışılmadık sonuçlara geçişi ayarlar. Suno’da bu alan görünüyorsa kullan.'),
+        ('style_influence', 'Stile bağlılık', 'Style Influence', 'Tarz ve prodüksiyon tarifine ne kadar bağlı kalınacağını ayarlar. Suno’da bu alan görünüyorsa kullan.'),
+        ('audio_influence', 'Referansa bağlılık', 'Audio Influence', 'Eklediğin melodi veya ritim referansına bağlılığı ayarlar.' if has_audio else 'Bir ses veya ritim referansı eklediğinde kullanılabilir.'),
     ]
-    if has_audio:
-        if rhythm_reference:
-            lines.append("Audio Influence: %80 — üretilen ritim referansındaki aksak ölçüyü güçlü biçimde izletmek için başlangıç değeri.")
-            lines.append("Ölçü 4/4'e kayarsa Audio Influence değerini %90'a yükseltin.")
-        else:
-            audio = {"Melodiyi koru": 80, "Dengeli": 55, "Tarza öncelik ver": 30}.get(preserve, 55)
-            lines.append(f"Audio Influence: %{audio} — yüklenen referans melodiyi ne kadar izlemek istediğinize göre başlangıç değeri.")
-            lines.append("Melodi kaybolursa Audio Influence değerini 10 puan yükseltin; yeni tarz yeterince duyulmuyorsa 10 puan düşürün.")
-    else:
-        lines.append("Audio Influence: uygulanmaz; ses yüklenmediyse bu sürgü görünmez.")
-    lines.append("Prompt fazla serbest yorumlanırsa Variety/Weirdness'ı 10 puan düşürün ve Style Influence'ı 10 puan yükseltin.")
-    lines.append("Bu yüzdeler Suno'nun resmî optimum ayarları değildir; önerilen ilk denemedir. Her üretimde bir sürgüyü değiştirerek karşılaştırın.")
-    return "\n".join(lines)
+    values = {**PROFILES[selected], 'audio_influence': audio}
+    return {'preset': selected,
+            'controls': [dict(id=k, label=label, suno_name=name, description=description,
+                              value=values[k], recommended=values[k], min=0, max=100,
+                              enabled=k != 'audio_influence' or has_audio)
+                         for k, label, name, description in definitions],
+            'presets': {name: {**profile, 'audio_influence': audio} for name, profile in PROFILES.items()},
+            'instruction': 'Değerleri Suno’daki aynı isimli alanlara gir. Buradaki ayarlar Suno hesabını kendiliğinden değiştirmez.',
+            'sources': ['https://help.suno.com/en/articles/13924481', 'https://help.suno.com/en/articles/6141377']}
+
+def recommend_sliders(has_audio, preserve, creativity, rhythm_reference=False):
+    plan = recommend_slider_plan(has_audio, preserve, creativity, rhythm_reference)
+    lines = [f"Yaratıcı yaklaşım: {plan['preset']}"]
+    for control in plan['controls']:
+        lines.append(f"{control['suno_name']}: %{control['value']}" if control['enabled'] else f"{control['suno_name']}: referans ses yok")
+    lines += [plan['instruction'], 'Bunlar ilk deneme için öneridir. Sonraki denemede tek bir değeri değiştirip sonucu karşılaştırabilirsin.']
+    return '\n'.join(lines)

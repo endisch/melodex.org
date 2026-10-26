@@ -1,8 +1,10 @@
 """Turn a plain-language song idea into production-ready technical fields."""
 
 from __future__ import annotations
+import re
 
 from prompts import suggest_gear
+from music_direction import select_profile, forbidden_instruments, mood_direction
 
 
 PROFILES = (
@@ -184,6 +186,20 @@ INSTRUMENT_ALIASES = (
     (("akordeon", "accordion"), "accordion"),
     (("saksafon", "saxophone"), "saxophone"),
     (("synth", "sentezleyici"), "analog synthesizer"),
+    (("gitar", "guitar"), "guitar"),
+    (("bas gitar", "bass guitar", "elektrik bas", "electric bass"), "electric bass"),
+    (("davul", "drums"), "acoustic drums"),
+    (("yaylı", "yayli", "string ensemble", "strings"), "string ensemble"),
+    (("trompet", "trumpet"), "trumpet"),
+    (("flüt", "flut", "flute"), "flute"),
+    (("ney",), "ney"),
+    (("ud", "oud"), "oud"),
+    (("arp", "harp"), "harp"),
+    (("viyola", "viola"), "viola"),
+    (("vibrafon", "vibraphone"), "vibraphone"),
+    (("marimba",), "marimba"),
+    (("mandolin",), "mandolin"),
+    (("org", "organ", "hammond"), "Hammond organ"),
 )
 
 
@@ -263,55 +279,64 @@ def extract_instruments(text: str) -> str:
     """Return instruments explicitly requested in a plain-language description."""
     found = []
     for aliases, technical_name in INSTRUMENT_ALIASES:
-        positions = [text.find(alias) for alias in aliases if text.find(alias) >= 0]
-        if positions:
-            found.append((min(positions), technical_name))
-    found.sort(key=lambda item: item[0])
+        for alias in aliases:
+            pattern = r'(?<!\w)' + re.escape(alias) + r'(?:lar|ler|ları|leri|larla|lerle|ın|in|un|ün|ı|i|u|ü|yla|yle|da|de|ta|te|ya|ye|s)?(?!\w)'
+            match = re.search(pattern, text)
+            if match:
+                found.append((match.start(), match.end(), technical_name))
+    # A specific name such as acoustic guitar or fretless bass wins over its substring.
+    accepted = []
+    for item in sorted(found, key=lambda item: (-(item[1] - item[0]), item[0])):
+        if not any(item[0] < other[1] and other[0] < item[1] for other in accepted):
+            accepted.append(item)
+    accepted.sort(key=lambda item: item[0])
     ordered = []
-    for _, name in found:
+    for _, _, name in accepted:
         if name not in ordered:
             ordered.append(name)
     return ", ".join(ordered)
 
 
-def expand_brief(brief: str, rhythm: str, bpm: int) -> dict[str, str]:
+def expand_brief(brief: str, rhythm: str, bpm: int, genre_hint: str = "", has_lyrics: bool = False) -> dict[str, str]:
     text = " ".join(str(brief).strip().split())
     lower = text.casefold()
-    rhythm_lower = rhythm.casefold()
-    # The written request wins. The selected rhythm supplies a profile only when the brief omits a genre.
-    selected = next((profile for words, profile in PROFILES if any(word in lower for word in words)), None)
-    if selected is None:
-        selected = next((profile for words, profile in PROFILES if any(word in rhythm_lower for word in words)), PROFILES[-1][1])
-    result = dict(selected)
-
+    result = select_profile(text, rhythm, PROFILES, genre_hint)
     requested_instruments = extract_instruments(lower)
     if requested_instruments:
         result["instruments"] = requested_instruments
 
-    if any(word in lower for word in ("hüzün", "melankol", "duygusal", "acı", "özlem")):
-        mood = "melancholic, intimate, emotionally restrained, gradual dynamic rise"
-    elif any(word in lower for word in ("neşeli", "enerjik", "hareketli", "coşkulu", "eğlenceli", "şen", "kıpır kıpır", "dans")):
-        mood = "festive, playful, energetic, rhythmically propulsive, bright emotional tone"
-    elif any(word in lower for word in ("karanlık", "gerilim", "kasvet")):
-        mood = "dark, tense, cinematic, controlled intensity"
-    else:
-        mood = "warm, expressive, flowing, emotionally engaging"
+    blocked = forbidden_instruments(text)
+    if blocked:
+        items = [item.strip() for item in result['instruments'].split(',')]
+        result['instruments'] = ', '.join(item for item in items if not any(word in item.casefold() for word in blocked))
+        if not result['instruments']:
+            result['instruments'] = 'piano' if 'piano' not in blocked else 'warm synthesizer chords'
+    mood = mood_direction(text)
 
-    if any(word in lower for word in ("kadın", "female", "soprano", "alto")):
+    if any(word in lower for word in ("düet", "duet")):
+        vocal = "contrasting male and female duet vocals"
+    elif any(word in lower for word in ("kadın", "female", "soprano", "alto")):
         vocal = "expressive female lead vocal"
     elif any(word in lower for word in ("erkek", "male", "tenor", "bariton", "baritone")):
         vocal = "expressive male lead vocal"
-    elif any(word in lower for word in ("düet", "duet")):
-        vocal = "contrasting male and female duet vocals"
     elif any(word in lower for word in ("enstrümantal", "instrumental", "vokalsiz")):
         vocal = "instrumental, no lead vocal"
+    elif result.get("instrumental_default") and not has_lyrics:
+        vocal = "instrumental, no vocals"
     else:
         vocal = "warm expressive lead vocal"
 
     delivery_parts = _matched_directions(lower, VOCAL_DELIVERY_DIRECTIONS)
     delivery = _unique_join(delivery_parts) if delivery_parts else (
-        "intimate verse phrasing, clear Turkish diction, legato line shaping, open chorus tone, controlled vibrato"
+        "clear diction, intimate verse phrasing, a more open chorus tone and controlled vibrato"
     )
+
+    if any(word in lower for word in ('ingilizce', 'english')):
+        delivery += ', clear English diction'
+    elif any(word in lower for word in ('türkçe', 'turkish')):
+        delivery += ', clear Turkish diction'
+    if 'instrumental' in vocal:
+        delivery = 'expressive instrumental phrasing and clear melodic development'
 
     character_parts = ["focused midrange", "natural breath texture", "stable pitch center"]
     character_parts.extend(_matched_directions(lower, VOCAL_CHARACTER_DIRECTIONS))
@@ -346,7 +371,7 @@ def expand_brief(brief: str, rhythm: str, bpm: int) -> dict[str, str]:
         "vocal_character": vocal_character,
         "vocal_delivery": delivery,
         "arrangement": arrangement,
-        "mix_chain": "24-bit PCM headroom, API 550A tonal EQ, SSL G Series bus compression with gentle gain reduction, Studer A800 tape saturation, EMT 140 plate vocal send, automated delay throws, transparent -1 dBTP limiting",
+        "mix_chain": "balanced low end, clear melodic foreground, controlled transients and natural dynamic contrast",
         "extra": "Creative direction: " + creative_direction,
     })
     result["gear"] = suggest_gear(result["instruments"], vocal)

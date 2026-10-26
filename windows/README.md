@@ -59,7 +59,7 @@ Mevcut kullanıcıların doğrulama anahtarını değiştirmek için ayrıca ge�
 her derlemede yeni bir imzalama anahtarı oluşturma.
 
 ```powershell
-& work/desktop-venv/Scripts/python.exe outputs/melodex/windows/release_manifest.py --key "$env:LOCALAPPDATA/MelodexPublisher/update-key.pem" --installer outputs/melodex-windows/Melodex-Setup-1.0.2-x64.exe --version 1.0.2 --output outputs/melodex/ui/updates/windows.json
+& work/desktop-venv/Scripts/python.exe outputs/melodex/windows/release_manifest.py --key "$env:LOCALAPPDATA/MelodexPublisher/update-key.pem" --installer outputs/melodex-windows/Melodex-Setup-1.1.0-x64.exe --version 1.1.0 --output outputs/melodex/ui/updates/windows.json
 ```
 
 İmzalı `ui/updates/windows.json` dosyasını özel uygulama deposunun `main` dalında
@@ -73,3 +73,21 @@ sonra çalıştırılır; yeniden başlatma veya kullanıcı verilerinin silinme
 
 MAİS Studio, `endisch/thendisch-muzik`, korunan Railway projesi, bağlı Postgres ve
 özgün F: dosyaları bu yayın akışının dışındadır. Üst dizindeki AGENTS.md talimatları geçerlidir.
+
+## Bütünleşik pencere
+
+`window_chrome.py`, Windows başlık çubuğunu kaldıran ortak üst menüyü oluşturur.
+Tema rengi ve animasyon durumu masaüstü köprüsünden okunur. Tema değişikliği web
+çalışma alanını yeniden oluşturmaz. Kenar boyutlandırması Windows hit testleriyle,
+taşıma Qt sistem taşıma işleviyle yapılır. Üstte Güncellemeler denetimi ve
+indirme yüzdesi görünür. Test verisi dizinleri mutlak yola dönüştürülür.
+
+## 1.1.0 kullanım geliştirmeleri
+
+Tarz araması tüm 293 seçeneği kapsar. 16 hızlı seçimden biri Fikre göre seçeneğidir.
+`music_direction.py`, seçilen türe uygun müzikal varsayımları ve otomatik tempoyu
+çözer; `arrangement_styles.py` farklı türler için bölüm akışlarını hazırlar.
+Sürgüler `slider_plan` içinde sayısal kontroller olarak döner; eski `sliders`
+metin alanı uyumluluk için korunur. Masaüstü köprüsü ayar planını proje dosyasına
+kaydeder. Sürgüler Suno hesabına API ile uygulanmaz; kullanıcı değerleri kopyalar.
+Kalite denetimi: `python -m unittest test_prompt_quality test_server`.

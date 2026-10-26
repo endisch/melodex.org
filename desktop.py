@@ -16,6 +16,7 @@ import numpy as np
 from audio_engine import RHYTHMS, SAMPLE_RATE, analyze, make_drums, parse_steps, read_audio, render_reference, save_wav, resample_audio
 from arrangement_engine import build_creative_plan
 from creative_assistant import expand_brief
+from music_direction import resolve_input_defaults
 from prompts import build_prompts, suggest_gear
 
 BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -287,11 +288,12 @@ class ReferenceAPI:
 
     def creative_options(self, data):
         try:
+            data = resolve_input_defaults(data)
             bpm = int(data.get("target_bpm", 100))
             rhythm = str(data.get("rhythm", ""))
             profile_bpm = int(RHYTHMS.get(rhythm, (bpm,))[0])
             if bool(data.get("auto_technical", True)):
-                resolved = expand_brief(str(data.get("brief", "")), rhythm, bpm)
+                resolved = expand_brief(str(data.get("brief", "")), rhythm, bpm, genre_hint=str(data.get("genre", "")), has_lyrics=bool(data.get("lyrics")))
                 genre = resolved["genre"]
                 instruments = resolved["instruments"]
                 mood = resolved["mood"]
@@ -309,9 +311,9 @@ class ReferenceAPI:
                 except (TypeError, ValueError):
                     source_bpm = None
             plan_bpm = bpm
-            return {"ok": True, "plan": build_creative_plan(
-                genre, instruments, mood, rhythm, plan_bpm, lyrics, source_bpm=source_bpm,
-            )}
+            plan = build_creative_plan(genre, instruments, mood, rhythm, plan_bpm, lyrics, source_bpm=source_bpm)
+            plan['applied'] = {'target_bpm': bpm, 'rhythm': rhythm, 'genre': genre}
+            return {'ok': True, 'plan': plan}
         except Exception as exc:
             return {"ok": False, "message": str(exc)}
 
@@ -337,6 +339,7 @@ class ReferenceAPI:
 
     def generate(self, data):
         try:
+            data = resolve_input_defaults(data)
             with self.lock:
                 if self.stream is not None:
                     raise ValueError("Önce mikrofon kaydını durdurun.")
@@ -350,7 +353,7 @@ class ReferenceAPI:
             rhythm = str(data.get("rhythm", ""))
             pattern_steps = int(data.get("pattern_steps", 16))
             rhythm_reference = samples is None and pattern_steps != 16
-            resolved = expand_brief(brief, rhythm, target_bpm) if automatic else {}
+            resolved = expand_brief(brief, rhythm, target_bpm, genre_hint=str(data.get("genre", "")), has_lyrics=bool(data.get("lyrics"))) if automatic else {}
             if str(data.get("genre", "")).strip():
                 resolved["genre"] = compose_genre(data.get("genre"), data.get("fusion_genre"))
 
@@ -388,7 +391,9 @@ class ReferenceAPI:
                 creativity=str(data.get("creativity", "Talimatlara sadık")),
                 rhythm_reference=rhythm_reference, song_traffic=selected_traffic,
                 meter_override=str(data.get("selected_meter", "")) if samples is not None else "",
+                brief=brief, include_gear=bool(data.get("include_gear", False)),
             )
+            resolved.update(target_bpm=target_bpm, rhythm=rhythm)
             wav = None
             rendered = None
             reference_kind = None
@@ -610,8 +615,8 @@ def self_test():
         assert result["ok"] and "prompt_path" not in result, result
         assert "soft rock" in result["style"].lower() and "female lead vocal" in result["style"].lower()
         assert len(result["style"]) <= 1000 and len(result["lyrics"]) <= 5000
-        assert "Vocal chain:" in result["style"] and "Neumann" in result["style"]
-        assert "Dynamic drop to -6 dB" in result["lyrics"] and "[End Track]" in result["lyrics"]
+        assert result["style"].startswith("soft rock") and "Neumann" not in result["style"]
+        assert "Dynamic drop to -6 dB" not in result["lyrics"] and "[End Track]" in result["lyrics"]
         ideas = api.creative_options({
             "brief": "Hüzünlü ama güçlü soft rock, kadın vokal, sıcak gitarlar",
             "auto_technical": True, "rhythm": "Soft Rock / 4-4", "target_bpm": 88,
