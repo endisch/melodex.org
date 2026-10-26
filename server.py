@@ -232,6 +232,7 @@ def api_action(action):
         if action == 'bootstrap':
             return jsonify(ok=True, presets=api.presets, hosted=HOSTED,
                            genres=json.loads((ROOT/'ui/genres.json').read_text(encoding='utf-8')),
+                           genre_groups=json.loads((ROOT/'ui/genre-catalogue.json').read_text(encoding='utf-8')),
                            max_file_bytes=MAX_FILE_BYTES, max_audio_seconds=MAX_AUDIO_SECONDS)
         if action == 'clear_audio':
             result = api.clear_audio()

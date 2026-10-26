@@ -305,3 +305,5 @@ html{color-scheme:light}body{margin:0;background:#eeedf3;font-family:'DM Sans','
 #melodex-designs,#melodex-designs .mx-window,#melodex-designs .mx-window h1,#melodex-designs .mx-window h2,#melodex-designs .mx-window h3{font-family:'JUST Sans','DM Sans','Segoe UI',sans-serif}
 #melodex-designs .mx-wordmark{height:32px;width:141px;object-fit:contain;display:block}
 #melodex-designs .mx-flow .mx-wordmark{filter:brightness(0) invert(1)}
+
+#melodex-designs .mx-brand img.mx-wordmark{width:141px!important;height:32px!important;object-fit:contain}

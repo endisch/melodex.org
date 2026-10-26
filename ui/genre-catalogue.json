@@ -1,0 +1,1243 @@
+[
+  {
+    "id": "pop",
+    "label": "Pop",
+    "description": "Modern, akılda kalan melodiler ve farklı pop renkleri.",
+    "styles": [
+      {
+        "label": "Türkçe Pop",
+        "prompt": "contemporary Turkish pop"
+      },
+      {
+        "label": "Dance Pop",
+        "prompt": "dance pop"
+      },
+      {
+        "label": "Synthpop",
+        "prompt": "synthpop"
+      },
+      {
+        "label": "Indie Pop",
+        "prompt": "indie pop"
+      },
+      {
+        "label": "Dream Pop",
+        "prompt": "dream pop"
+      },
+      {
+        "label": "Electropop",
+        "prompt": "electropop"
+      },
+      {
+        "label": "Art Pop",
+        "prompt": "art pop"
+      },
+      {
+        "label": "Chamber Pop",
+        "prompt": "chamber pop"
+      },
+      {
+        "label": "Baroque Pop",
+        "prompt": "baroque pop"
+      },
+      {
+        "label": "K-Pop",
+        "prompt": "K-pop"
+      },
+      {
+        "label": "J-Pop",
+        "prompt": "J-pop"
+      },
+      {
+        "label": "City Pop",
+        "prompt": "Japanese city pop"
+      },
+      {
+        "label": "Hyperpop",
+        "prompt": "hyperpop"
+      },
+      {
+        "label": "Teen Pop",
+        "prompt": "teen pop"
+      },
+      {
+        "label": "Alt Pop",
+        "prompt": "alternative pop"
+      }
+    ]
+  },
+  {
+    "id": "rock",
+    "label": "Rock",
+    "description": "Gitardan güçlü sahne düzenlemelerine uzanan rock seçenekleri.",
+    "styles": [
+      {
+        "label": "Soft Rock",
+        "prompt": "soft rock"
+      },
+      {
+        "label": "Alternatif Rock",
+        "prompt": "alternative rock"
+      },
+      {
+        "label": "Indie Rock",
+        "prompt": "indie rock"
+      },
+      {
+        "label": "Anadolu Rock",
+        "prompt": "Anatolian psychedelic rock"
+      },
+      {
+        "label": "Klasik Rock",
+        "prompt": "classic rock"
+      },
+      {
+        "label": "Hard Rock",
+        "prompt": "hard rock"
+      },
+      {
+        "label": "Progresif Rock",
+        "prompt": "progressive rock"
+      },
+      {
+        "label": "Post Rock",
+        "prompt": "post-rock"
+      },
+      {
+        "label": "Psychedelic Rock",
+        "prompt": "psychedelic rock"
+      },
+      {
+        "label": "Garage Rock",
+        "prompt": "garage rock"
+      },
+      {
+        "label": "Surf Rock",
+        "prompt": "surf rock"
+      },
+      {
+        "label": "Punk Rock",
+        "prompt": "punk rock"
+      },
+      {
+        "label": "Grunge",
+        "prompt": "grunge"
+      },
+      {
+        "label": "Shoegaze",
+        "prompt": "shoegaze"
+      },
+      {
+        "label": "Britpop",
+        "prompt": "Britpop"
+      }
+    ]
+  },
+  {
+    "id": "metal",
+    "label": "Metal",
+    "description": "Riff, davul ve vokal karakterine göre metal alt türleri.",
+    "styles": [
+      {
+        "label": "Heavy Metal",
+        "prompt": "heavy metal"
+      },
+      {
+        "label": "Power Metal",
+        "prompt": "power metal"
+      },
+      {
+        "label": "Symphonic Metal",
+        "prompt": "symphonic metal"
+      },
+      {
+        "label": "Progressive Metal",
+        "prompt": "progressive metal"
+      },
+      {
+        "label": "Gothic Metal",
+        "prompt": "gothic metal"
+      },
+      {
+        "label": "Doom Metal",
+        "prompt": "doom metal"
+      },
+      {
+        "label": "Thrash Metal",
+        "prompt": "thrash metal"
+      },
+      {
+        "label": "Melodic Death Metal",
+        "prompt": "melodic death metal"
+      },
+      {
+        "label": "Metalcore",
+        "prompt": "metalcore"
+      },
+      {
+        "label": "Folk Metal",
+        "prompt": "folk metal"
+      },
+      {
+        "label": "Nu Metal",
+        "prompt": "nu metal"
+      },
+      {
+        "label": "Post Metal",
+        "prompt": "post-metal"
+      }
+    ]
+  },
+  {
+    "id": "acoustic",
+    "label": "Akustik ve Folk",
+    "description": "Doğal enstrümanlar, söz odaklı ve samimi düzenlemeler.",
+    "styles": [
+      {
+        "label": "Akustik Pop",
+        "prompt": "acoustic pop"
+      },
+      {
+        "label": "Akustik Rock",
+        "prompt": "acoustic rock"
+      },
+      {
+        "label": "Singer-Songwriter",
+        "prompt": "singer-songwriter"
+      },
+      {
+        "label": "Indie Folk",
+        "prompt": "indie folk"
+      },
+      {
+        "label": "Contemporary Folk",
+        "prompt": "contemporary folk"
+      },
+      {
+        "label": "Folk Pop",
+        "prompt": "folk pop"
+      },
+      {
+        "label": "Americana",
+        "prompt": "Americana"
+      },
+      {
+        "label": "Country Pop",
+        "prompt": "country pop"
+      },
+      {
+        "label": "Country Rock",
+        "prompt": "country rock"
+      },
+      {
+        "label": "Bluegrass",
+        "prompt": "bluegrass"
+      },
+      {
+        "label": "Celtic Folk",
+        "prompt": "Celtic folk"
+      },
+      {
+        "label": "Nordic Folk",
+        "prompt": "Nordic folk"
+      }
+    ]
+  },
+  {
+    "id": "turkishfolk",
+    "label": "Türk Halk Müziği",
+    "description": "Yöresel çalgılar ve geleneksel halk müziği yaklaşımları.",
+    "styles": [
+      {
+        "label": "Türkü / Anadolu Halk",
+        "prompt": "Anatolian folk"
+      },
+      {
+        "label": "Bozlak",
+        "prompt": "Anatolian bozlak, free-meter bağlama and expressive vocal"
+      },
+      {
+        "label": "Uzun Hava",
+        "prompt": "Turkish uzun hava, free-meter folk"
+      },
+      {
+        "label": "Kırık Hava",
+        "prompt": "Turkish measured folk, kırık hava"
+      },
+      {
+        "label": "Zeybek",
+        "prompt": "Aegean zeybek folk"
+      },
+      {
+        "label": "Horon",
+        "prompt": "Black Sea horon, kemençe and tulum"
+      },
+      {
+        "label": "Halay",
+        "prompt": "Anatolian halay, davul and zurna"
+      },
+      {
+        "label": "Roman / Karşılama",
+        "prompt": "Turkish Roman dance, karsilama"
+      },
+      {
+        "label": "Teke Yöresi",
+        "prompt": "Turkish teke folk, sipsi and bağlama"
+      },
+      {
+        "label": "Semah",
+        "prompt": "Anatolian semah, bağlama-led folk"
+      },
+      {
+        "label": "Özgün / Protest",
+        "prompt": "Turkish protest folk"
+      },
+      {
+        "label": "Anadolu Psikedelik",
+        "prompt": "psychedelic Anatolian folk"
+      }
+    ]
+  },
+  {
+    "id": "tsm",
+    "label": "Türk Sanat ve Tasavvuf",
+    "description": "Geleneksel formlar ve akustik topluluk düzenlemeleri.",
+    "styles": [
+      {
+        "label": "Türk Sanat Müziği",
+        "prompt": "Turkish classical art music"
+      },
+      {
+        "label": "Fasıl",
+        "prompt": "Turkish fasil ensemble"
+      },
+      {
+        "label": "Şarkı Formu",
+        "prompt": "Turkish classical şarkı form"
+      },
+      {
+        "label": "Saz Semaisi",
+        "prompt": "Turkish instrumental saz semaisi"
+      },
+      {
+        "label": "Peşrev",
+        "prompt": "Turkish instrumental pesrev"
+      },
+      {
+        "label": "Taksim",
+        "prompt": "Turkish improvised instrumental taksim"
+      },
+      {
+        "label": "Tasavvuf",
+        "prompt": "Turkish Sufi music"
+      },
+      {
+        "label": "Ney ve Ud",
+        "prompt": "ney and oud instrumental, Turkish traditional music"
+      },
+      {
+        "label": "Modern Makamsal",
+        "prompt": "contemporary Turkish modal composition"
+      },
+      {
+        "label": "İlahi",
+        "prompt": "Turkish devotional ilahi, acoustic ensemble"
+      }
+    ]
+  },
+  {
+    "id": "arabesque",
+    "label": "Arabesk ve Fantezi",
+    "description": "Duygulu vokal, yaylılar ve çağdaş prodüksiyon birleşimleri.",
+    "styles": [
+      {
+        "label": "Klasik Arabesk",
+        "prompt": "classic Turkish arabesque"
+      },
+      {
+        "label": "Modern Arabesk",
+        "prompt": "contemporary Turkish arabesque"
+      },
+      {
+        "label": "Arabesk Pop",
+        "prompt": "Turkish arabesque pop"
+      },
+      {
+        "label": "Arabesk Rock",
+        "prompt": "Turkish arabesque rock"
+      },
+      {
+        "label": "Fantezi",
+        "prompt": "Turkish fantezi orchestral pop"
+      },
+      {
+        "label": "Nostaljik Fantezi",
+        "prompt": "nostalgic Turkish fantezi"
+      },
+      {
+        "label": "Arabesk Trap",
+        "prompt": "Turkish arabesque trap"
+      },
+      {
+        "label": "Akustik Arabesk",
+        "prompt": "acoustic Turkish arabesque"
+      },
+      {
+        "label": "Orkestral Arabesk",
+        "prompt": "orchestral Turkish arabesque"
+      },
+      {
+        "label": "Damar Balad",
+        "prompt": "emotional Turkish arabesque ballad"
+      }
+    ]
+  },
+  {
+    "id": "hiphop",
+    "label": "Hip-hop ve Rap",
+    "description": "Akış, ritim ve altyapı karakterine göre rap seçenekleri.",
+    "styles": [
+      {
+        "label": "Türkçe Rap",
+        "prompt": "Turkish hip-hop"
+      },
+      {
+        "label": "Boom Bap",
+        "prompt": "boom bap"
+      },
+      {
+        "label": "Conscious Rap",
+        "prompt": "conscious hip-hop"
+      },
+      {
+        "label": "Jazz Rap",
+        "prompt": "jazz rap"
+      },
+      {
+        "label": "Alternative Hip-hop",
+        "prompt": "alternative hip-hop"
+      },
+      {
+        "label": "Melodic Rap",
+        "prompt": "melodic hip-hop"
+      },
+      {
+        "label": "Trap",
+        "prompt": "trap"
+      },
+      {
+        "label": "Melodic Trap",
+        "prompt": "melodic trap"
+      },
+      {
+        "label": "Drill",
+        "prompt": "drill"
+      },
+      {
+        "label": "UK Drill",
+        "prompt": "UK drill"
+      },
+      {
+        "label": "Old School Rap",
+        "prompt": "old school hip-hop"
+      },
+      {
+        "label": "G-Funk",
+        "prompt": "G-funk"
+      },
+      {
+        "label": "Cloud Rap",
+        "prompt": "cloud rap"
+      },
+      {
+        "label": "Phonk",
+        "prompt": "phonk"
+      },
+      {
+        "label": "Lo-fi Hip-hop",
+        "prompt": "lo-fi hip-hop"
+      }
+    ]
+  },
+  {
+    "id": "rnb",
+    "label": "R&B, Soul ve Funk",
+    "description": "Vokal odaklı, sıcak armoniler ve hareketli baslar.",
+    "styles": [
+      {
+        "label": "Contemporary R&B",
+        "prompt": "contemporary R&B"
+      },
+      {
+        "label": "Alternative R&B",
+        "prompt": "alternative R&B"
+      },
+      {
+        "label": "Neo Soul",
+        "prompt": "neo soul"
+      },
+      {
+        "label": "Classic Soul",
+        "prompt": "classic soul"
+      },
+      {
+        "label": "Motown",
+        "prompt": "Motown soul"
+      },
+      {
+        "label": "Southern Soul",
+        "prompt": "southern soul"
+      },
+      {
+        "label": "Gospel",
+        "prompt": "gospel"
+      },
+      {
+        "label": "Funk",
+        "prompt": "funk"
+      },
+      {
+        "label": "Electro Funk",
+        "prompt": "electro funk"
+      },
+      {
+        "label": "P-Funk",
+        "prompt": "P-funk"
+      },
+      {
+        "label": "Disco",
+        "prompt": "disco"
+      },
+      {
+        "label": "Nu Disco",
+        "prompt": "nu disco"
+      }
+    ]
+  },
+  {
+    "id": "jazz",
+    "label": "Jazz",
+    "description": "Akustik topluluklardan modern füzyona kadar jazz renkleri.",
+    "styles": [
+      {
+        "label": "Vocal Jazz",
+        "prompt": "vocal jazz"
+      },
+      {
+        "label": "Smooth Jazz",
+        "prompt": "smooth jazz"
+      },
+      {
+        "label": "Cool Jazz",
+        "prompt": "cool jazz"
+      },
+      {
+        "label": "Bebop",
+        "prompt": "bebop"
+      },
+      {
+        "label": "Hard Bop",
+        "prompt": "hard bop"
+      },
+      {
+        "label": "Modal Jazz",
+        "prompt": "modal jazz"
+      },
+      {
+        "label": "Jazz Fusion",
+        "prompt": "jazz fusion"
+      },
+      {
+        "label": "Latin Jazz",
+        "prompt": "Latin jazz"
+      },
+      {
+        "label": "Swing",
+        "prompt": "swing jazz"
+      },
+      {
+        "label": "Gypsy Jazz",
+        "prompt": "gypsy jazz"
+      },
+      {
+        "label": "Acid Jazz",
+        "prompt": "acid jazz"
+      },
+      {
+        "label": "Nu Jazz",
+        "prompt": "nu jazz"
+      },
+      {
+        "label": "Jazz Ballad",
+        "prompt": "jazz ballad"
+      }
+    ]
+  },
+  {
+    "id": "blues",
+    "label": "Blues",
+    "description": "Gitar, vokal ve groove karakterine göre blues yaklaşımı.",
+    "styles": [
+      {
+        "label": "Delta Blues",
+        "prompt": "Delta blues"
+      },
+      {
+        "label": "Chicago Blues",
+        "prompt": "Chicago blues"
+      },
+      {
+        "label": "Texas Blues",
+        "prompt": "Texas blues"
+      },
+      {
+        "label": "Electric Blues",
+        "prompt": "electric blues"
+      },
+      {
+        "label": "Acoustic Blues",
+        "prompt": "acoustic blues"
+      },
+      {
+        "label": "Blues Rock",
+        "prompt": "blues rock"
+      },
+      {
+        "label": "Soul Blues",
+        "prompt": "soul blues"
+      },
+      {
+        "label": "Gospel Blues",
+        "prompt": "gospel blues"
+      },
+      {
+        "label": "Jump Blues",
+        "prompt": "jump blues"
+      },
+      {
+        "label": "Contemporary Blues",
+        "prompt": "contemporary blues"
+      }
+    ]
+  },
+  {
+    "id": "electronic",
+    "label": "Elektronik",
+    "description": "Sentetik dokular, ritim tasarımı ve modern sesler.",
+    "styles": [
+      {
+        "label": "Electronica",
+        "prompt": "electronica"
+      },
+      {
+        "label": "Downtempo",
+        "prompt": "downtempo"
+      },
+      {
+        "label": "IDM",
+        "prompt": "intelligent dance music"
+      },
+      {
+        "label": "Trip-hop",
+        "prompt": "trip-hop"
+      },
+      {
+        "label": "Synthwave",
+        "prompt": "synthwave"
+      },
+      {
+        "label": "Retrowave",
+        "prompt": "retrowave"
+      },
+      {
+        "label": "Darkwave",
+        "prompt": "darkwave"
+      },
+      {
+        "label": "New Wave",
+        "prompt": "new wave"
+      },
+      {
+        "label": "Electro",
+        "prompt": "electro"
+      },
+      {
+        "label": "Chillwave",
+        "prompt": "chillwave"
+      },
+      {
+        "label": "Vaporwave",
+        "prompt": "vaporwave"
+      },
+      {
+        "label": "Future Bass",
+        "prompt": "future bass"
+      }
+    ]
+  },
+  {
+    "id": "house",
+    "label": "House ve Garage",
+    "description": "Dört vuruşlu dans müziğinde farklı enerji ve groove seçenekleri.",
+    "styles": [
+      {
+        "label": "Deep House",
+        "prompt": "deep house"
+      },
+      {
+        "label": "Melodic House",
+        "prompt": "melodic house"
+      },
+      {
+        "label": "Progressive House",
+        "prompt": "progressive house"
+      },
+      {
+        "label": "Organic House",
+        "prompt": "organic house"
+      },
+      {
+        "label": "Afro House",
+        "prompt": "Afro house"
+      },
+      {
+        "label": "Tech House",
+        "prompt": "tech house"
+      },
+      {
+        "label": "Soulful House",
+        "prompt": "soulful house"
+      },
+      {
+        "label": "Funky House",
+        "prompt": "funky house"
+      },
+      {
+        "label": "French House",
+        "prompt": "French house"
+      },
+      {
+        "label": "Bass House",
+        "prompt": "bass house"
+      },
+      {
+        "label": "UK Garage",
+        "prompt": "UK garage"
+      },
+      {
+        "label": "Future Garage",
+        "prompt": "future garage"
+      }
+    ]
+  },
+  {
+    "id": "techno",
+    "label": "Techno",
+    "description": "Minimal, melodik ve güçlü elektronik ritim yaklaşımları.",
+    "styles": [
+      {
+        "label": "Melodic Techno",
+        "prompt": "melodic techno"
+      },
+      {
+        "label": "Minimal Techno",
+        "prompt": "minimal techno"
+      },
+      {
+        "label": "Detroit Techno",
+        "prompt": "Detroit techno"
+      },
+      {
+        "label": "Dub Techno",
+        "prompt": "dub techno"
+      },
+      {
+        "label": "Peak Time Techno",
+        "prompt": "peak-time techno"
+      },
+      {
+        "label": "Hard Techno",
+        "prompt": "hard techno"
+      },
+      {
+        "label": "Industrial Techno",
+        "prompt": "industrial techno"
+      },
+      {
+        "label": "Acid Techno",
+        "prompt": "acid techno"
+      },
+      {
+        "label": "Hypnotic Techno",
+        "prompt": "hypnotic techno"
+      },
+      {
+        "label": "Ambient Techno",
+        "prompt": "ambient techno"
+      }
+    ]
+  },
+  {
+    "id": "trance",
+    "label": "Trance",
+    "description": "Uzun akışlar, yükselişler ve melodik elektronik yapılar.",
+    "styles": [
+      {
+        "label": "Progressive Trance",
+        "prompt": "progressive trance"
+      },
+      {
+        "label": "Uplifting Trance",
+        "prompt": "uplifting trance"
+      },
+      {
+        "label": "Vocal Trance",
+        "prompt": "vocal trance"
+      },
+      {
+        "label": "Psytrance",
+        "prompt": "psytrance"
+      },
+      {
+        "label": "Goa Trance",
+        "prompt": "Goa trance"
+      },
+      {
+        "label": "Tech Trance",
+        "prompt": "tech trance"
+      },
+      {
+        "label": "Dream Trance",
+        "prompt": "dream trance"
+      },
+      {
+        "label": "Balearic Trance",
+        "prompt": "Balearic trance"
+      }
+    ]
+  },
+  {
+    "id": "bass",
+    "label": "Bass ve Breakbeat",
+    "description": "Kırık ritimler, yoğun bas ve farklı elektronik tempolar.",
+    "styles": [
+      {
+        "label": "Drum & Bass",
+        "prompt": "drum and bass"
+      },
+      {
+        "label": "Liquid DnB",
+        "prompt": "liquid drum and bass"
+      },
+      {
+        "label": "Neurofunk",
+        "prompt": "neurofunk"
+      },
+      {
+        "label": "Jungle",
+        "prompt": "jungle"
+      },
+      {
+        "label": "Dubstep",
+        "prompt": "dubstep"
+      },
+      {
+        "label": "Melodic Dubstep",
+        "prompt": "melodic dubstep"
+      },
+      {
+        "label": "UK Bass",
+        "prompt": "UK bass"
+      },
+      {
+        "label": "Breakbeat",
+        "prompt": "breakbeat"
+      },
+      {
+        "label": "Big Beat",
+        "prompt": "big beat"
+      },
+      {
+        "label": "Breaks",
+        "prompt": "breaks"
+      },
+      {
+        "label": "Glitch Hop",
+        "prompt": "glitch hop"
+      }
+    ]
+  },
+  {
+    "id": "latin",
+    "label": "Latin",
+    "description": "Akustik Latin renklerinden çağdaş dans müziğine.",
+    "styles": [
+      {
+        "label": "Latin Pop",
+        "prompt": "Latin pop"
+      },
+      {
+        "label": "Reggaeton",
+        "prompt": "reggaeton"
+      },
+      {
+        "label": "Salsa",
+        "prompt": "salsa"
+      },
+      {
+        "label": "Bachata",
+        "prompt": "bachata"
+      },
+      {
+        "label": "Bossa Nova",
+        "prompt": "bossa nova"
+      },
+      {
+        "label": "Samba",
+        "prompt": "samba"
+      },
+      {
+        "label": "Tango",
+        "prompt": "tango"
+      },
+      {
+        "label": "Flamenco",
+        "prompt": "flamenco"
+      },
+      {
+        "label": "Bolero",
+        "prompt": "bolero"
+      },
+      {
+        "label": "Cumbia",
+        "prompt": "cumbia"
+      },
+      {
+        "label": "Latin Trap",
+        "prompt": "Latin trap"
+      },
+      {
+        "label": "Latin House",
+        "prompt": "Latin house"
+      }
+    ]
+  },
+  {
+    "id": "afro",
+    "label": "Afro ve Karayip",
+    "description": "Poliritmik düzenlemeler ve sıcak dans groove’ları.",
+    "styles": [
+      {
+        "label": "Afrobeat",
+        "prompt": "Afrobeat"
+      },
+      {
+        "label": "Afrobeats",
+        "prompt": "Afrobeats"
+      },
+      {
+        "label": "Amapiano",
+        "prompt": "Amapiano"
+      },
+      {
+        "label": "Highlife",
+        "prompt": "highlife"
+      },
+      {
+        "label": "Afro Fusion",
+        "prompt": "Afro fusion"
+      },
+      {
+        "label": "Soukous",
+        "prompt": "soukous"
+      },
+      {
+        "label": "Reggae",
+        "prompt": "roots reggae"
+      },
+      {
+        "label": "Dub",
+        "prompt": "dub reggae"
+      },
+      {
+        "label": "Ska",
+        "prompt": "ska"
+      },
+      {
+        "label": "Dancehall",
+        "prompt": "dancehall"
+      },
+      {
+        "label": "Soca",
+        "prompt": "soca"
+      },
+      {
+        "label": "Calypso",
+        "prompt": "calypso"
+      }
+    ]
+  },
+  {
+    "id": "classical",
+    "label": "Klasik ve Neoklasik",
+    "description": "Piyano, oda müziği ve orkestral düzenlemeler.",
+    "styles": [
+      {
+        "label": "Solo Piyano",
+        "prompt": "solo piano, neoclassical"
+      },
+      {
+        "label": "Oda Müziği",
+        "prompt": "chamber music"
+      },
+      {
+        "label": "Yaylı Dörtlüsü",
+        "prompt": "string quartet"
+      },
+      {
+        "label": "Neoklasik",
+        "prompt": "neoclassical"
+      },
+      {
+        "label": "Minimalist Klasik",
+        "prompt": "minimalist classical"
+      },
+      {
+        "label": "Romantik Orkestra",
+        "prompt": "romantic orchestral music"
+      },
+      {
+        "label": "Barok Esintili",
+        "prompt": "baroque-inspired classical"
+      },
+      {
+        "label": "Modern Klasik",
+        "prompt": "contemporary classical"
+      },
+      {
+        "label": "Koro",
+        "prompt": "choral music"
+      },
+      {
+        "label": "Piyano ve Yaylılar",
+        "prompt": "piano and strings"
+      }
+    ]
+  },
+  {
+    "id": "cinematic",
+    "label": "Sinematik ve Oyun",
+    "description": "Sahne, hikâye ve atmosfer için müzik yaklaşımları.",
+    "styles": [
+      {
+        "label": "Epik Orkestral",
+        "prompt": "epic orchestral soundtrack"
+      },
+      {
+        "label": "Duygusal Film Müziği",
+        "prompt": "emotional film score"
+      },
+      {
+        "label": "Gerilim",
+        "prompt": "suspense cinematic score"
+      },
+      {
+        "label": "Hybrid Orkestra",
+        "prompt": "hybrid orchestral electronic"
+      },
+      {
+        "label": "Fantastik",
+        "prompt": "fantasy soundtrack"
+      },
+      {
+        "label": "Bilimkurgu",
+        "prompt": "science fiction soundtrack"
+      },
+      {
+        "label": "Oyun Müziği",
+        "prompt": "video game soundtrack"
+      },
+      {
+        "label": "Macera",
+        "prompt": "adventure orchestral score"
+      },
+      {
+        "label": "Belgesel",
+        "prompt": "documentary underscore"
+      },
+      {
+        "label": "Fragman",
+        "prompt": "cinematic trailer music"
+      },
+      {
+        "label": "Orkestral Pop",
+        "prompt": "orchestral pop"
+      }
+    ]
+  },
+  {
+    "id": "ambient",
+    "label": "Ambient ve Rahatlama",
+    "description": "Sakin, yavaş gelişen ve mekân hissi veren dokular.",
+    "styles": [
+      {
+        "label": "Ambient",
+        "prompt": "ambient soundscape"
+      },
+      {
+        "label": "Dark Ambient",
+        "prompt": "dark ambient"
+      },
+      {
+        "label": "Drone",
+        "prompt": "drone ambient"
+      },
+      {
+        "label": "Space Ambient",
+        "prompt": "space ambient"
+      },
+      {
+        "label": "Chillout",
+        "prompt": "chillout"
+      },
+      {
+        "label": "Lounge",
+        "prompt": "lounge"
+      },
+      {
+        "label": "Meditation",
+        "prompt": "meditation ambient"
+      },
+      {
+        "label": "Nature Ambient",
+        "prompt": "nature ambient"
+      },
+      {
+        "label": "Piano Ambient",
+        "prompt": "piano ambient"
+      },
+      {
+        "label": "Lo-fi",
+        "prompt": "lo-fi downtempo"
+      },
+      {
+        "label": "Sleep Ambient",
+        "prompt": "sleep ambient"
+      },
+      {
+        "label": "Ethereal",
+        "prompt": "ethereal ambient"
+      }
+    ]
+  },
+  {
+    "id": "world",
+    "label": "Dünya Müziği",
+    "description": "Bölgesel çalgılar ve çağdaş kültürlerarası birleşimler.",
+    "styles": [
+      {
+        "label": "Balkan",
+        "prompt": "Balkan folk fusion"
+      },
+      {
+        "label": "Orta Doğu",
+        "prompt": "Middle Eastern acoustic fusion"
+      },
+      {
+        "label": "Akdeniz",
+        "prompt": "Mediterranean folk"
+      },
+      {
+        "label": "Celtic",
+        "prompt": "Celtic folk fusion"
+      },
+      {
+        "label": "Nordic",
+        "prompt": "Nordic folk fusion"
+      },
+      {
+        "label": "Kafkas",
+        "prompt": "Caucasian folk"
+      },
+      {
+        "label": "Hint Füzyon",
+        "prompt": "Indian classical fusion"
+      },
+      {
+        "label": "Flamenko Füzyon",
+        "prompt": "flamenco fusion"
+      },
+      {
+        "label": "Latin Folk",
+        "prompt": "Latin American folk"
+      },
+      {
+        "label": "Anadolu Füzyon",
+        "prompt": "Anatolian world fusion"
+      },
+      {
+        "label": "Çöl Blues",
+        "prompt": "desert blues"
+      },
+      {
+        "label": "Fado",
+        "prompt": "Portuguese fado"
+      }
+    ]
+  },
+  {
+    "id": "experimental",
+    "label": "Deneysel ve Alternatif",
+    "description": "Daha alışılmadık tınılar ve biçimler arayanlar için.",
+    "styles": [
+      {
+        "label": "Art Rock",
+        "prompt": "art rock"
+      },
+      {
+        "label": "Experimental Pop",
+        "prompt": "experimental pop"
+      },
+      {
+        "label": "Avant-garde",
+        "prompt": "avant-garde music"
+      },
+      {
+        "label": "Musique Concrète",
+        "prompt": "musique concrete"
+      },
+      {
+        "label": "Glitch",
+        "prompt": "glitch electronic"
+      },
+      {
+        "label": "Noise Ambient",
+        "prompt": "noise ambient"
+      },
+      {
+        "label": "Post Industrial",
+        "prompt": "post-industrial electronic"
+      },
+      {
+        "label": "Electroacoustic",
+        "prompt": "electroacoustic composition"
+      },
+      {
+        "label": "Math Rock",
+        "prompt": "math rock"
+      },
+      {
+        "label": "Math Pop",
+        "prompt": "math pop"
+      },
+      {
+        "label": "Chamber Folk",
+        "prompt": "chamber folk"
+      },
+      {
+        "label": "Spoken Word",
+        "prompt": "spoken word with minimal music"
+      }
+    ]
+  }
+]
