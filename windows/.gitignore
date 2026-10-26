@@ -1,0 +1,7 @@
+assets/
+desktop_ui/
+ffmpeg/
+__pycache__/
+build/
+dist/
+*.pem

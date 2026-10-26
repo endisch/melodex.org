@@ -84,16 +84,6 @@
 #melodex-designs .mx-upload-zone p{font-size:12px;margin-bottom:12px;color:var(--mx-muted)}
 #melodex-designs .mx-inline-label{display:block;font-size:12px;font-weight:500;margin-bottom:8px}
 #melodex-designs .mx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* Akış — focused dark workspace */
-#melodex-designs .mx-flow{color-scheme:dark;--mx-bg:light-dark(#faf5f1,#141617);--mx-panel:light-dark(#fff,#1c1f20);--mx-text:light-dark(#2a2521,#f4f1eb);--mx-muted:light-dark(#776b62,#a4a7a5);--mx-line:light-dark(#e4dcd5,#303536);--mx-soft:light-dark(#f3e7e0,#292626);--mx-accent:#f28668;--mx-on:#211b18}
-#melodex-designs .mx-flow .mx-body{padding:34px 40px}
-#melodex-designs .mx-flow .mx-brand img{width:35px;height:35px}
-#melodex-designs .mx-flow .mx-word{font-size:25px;letter-spacing:-1.5px}
-#melodex-designs .mx-flow h1 span{color:var(--mx-accent)}
-#melodex-designs .mx-flow .mx-summary{margin-top:0;padding:21px}
-#melodex-designs .mx-flow .mx-summary .mx-kicker{color:var(--mx-muted)}
-#melodex-designs .mx-flow .mx-summary-name{font-family:'Manrope',sans-serif;font-size:21px;letter-spacing:-.7px;margin:8px 0}
-#melodex-designs .mx-flow .mx-mark-line{height:3px;width:27px;background:var(--mx-accent);border-radius:4px;margin-bottom:18px}
 /* Stüdyo — bright canvas with a narrow tool rail */
 #melodex-designs .mx-studio{color-scheme:light;--mx-bg:light-dark(#f6f5fa,#16151b);--mx-panel:light-dark(#fff,#201e27);--mx-text:light-dark(#292537,#f4f0ff);--mx-muted:light-dark(#777284,#aba4ba);--mx-line:light-dark(#e8e5f0,#37323f);--mx-soft:light-dark(#eeebfa,#30273d);--mx-accent:light-dark(#6755d9,#b7a5ff);--mx-on:light-dark(#fff,#241a40)}
 #melodex-designs .mx-studio .mx-top{background:var(--mx-panel);min-height:79px;padding-left:24px}
@@ -118,27 +108,6 @@
 #melodex-designs .mx-studio .mx-bottom{flex-direction:column;align-items:stretch}
 #melodex-designs .mx-studio .mx-bottom .mx-small{text-align:center}
 #melodex-designs .mx-studio .mx-chip{border-radius:20px;padding:6px 12px}
-/* İmza — editorial notebook */
-#melodex-designs .mx-signature{color-scheme:light;--mx-bg:light-dark(#f6f2e9,#171c19);--mx-panel:light-dark(#fdfbf6,#222a24);--mx-text:light-dark(#243c32,#eaf0e6);--mx-muted:light-dark(#73796b,#b0b8a7);--mx-line:light-dark(#dfdfd0,#3b453b);--mx-soft:light-dark(#eceede,#303c31);--mx-accent:light-dark(#244e43,#bad1b4);--mx-on:light-dark(#fffdf5,#1b3127)}
-#melodex-designs .mx-signature .mx-word{font-family:Georgia,serif;font-size:31px;font-weight:400;letter-spacing:-1.6px}
-#melodex-designs .mx-signature .mx-brand img{width:40px;height:40px}
-#melodex-designs .mx-signature .mx-top{padding-left:35px}
-#melodex-designs .mx-signature .mx-body{padding:30px 38px}
-#melodex-designs .mx-signature h1{font-family:Georgia,serif;font-size:43px;font-weight:400;letter-spacing:-1.7px;margin:8px 0 10px}
-#melodex-designs .mx-signature h1 em{font-weight:400;color:var(--mx-accent)}
-#melodex-designs .mx-signature .mx-grid{grid-template-columns:minmax(0,1fr) 270px;gap:28px}
-#melodex-designs .mx-signature .mx-panel{border-radius:4px;padding:23px}
-#melodex-designs .mx-signature .mx-chip{border-radius:4px}
-#melodex-designs .mx-signature .mx-primary{border-radius:4px;letter-spacing:.1px}
-#melodex-designs .mx-signature textarea{border-radius:4px;min-height:160px;background:repeating-linear-gradient(transparent,transparent 30px,var(--mx-line) 30px,var(--mx-line) 31px);border:0;padding:2px 0;line-height:31px;resize:vertical}
-#melodex-designs .mx-signature .mx-editor-label{font-family:Georgia,serif;font-size:20px;font-weight:400;letter-spacing:-.3px}
-#melodex-designs .mx-signature .mx-editor-label small{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:1.5px;color:var(--mx-muted)}
-#melodex-designs .mx-signature .mx-field-title{margin-top:18px}
-#melodex-designs .mx-signature .mx-bottom{background:var(--mx-panel);border:1px solid var(--mx-line);padding:17px 21px;margin-top:21px}
-#melodex-designs .mx-signature .mx-summary-name{font-family:Georgia,serif;font-size:22px;letter-spacing:-.5px;margin:6px 0 15px}
-#melodex-designs .mx-signature .mx-steps{margin:24px 0}
-#melodex-designs .mx-signature .mx-step b{border-radius:3px}
-#melodex-designs .mx-signature .mx-feedback{margin-top:8px}
 @media(min-width:1100px){#melodex-designs .mx-body{padding-left:45px;padding-right:45px}}
 @media(max-width:780px){#melodex-designs .mx-top-links{display:none}#melodex-designs .mx-grid,#melodex-designs .mx-studio .mx-grid,#melodex-designs .mx-signature .mx-grid{grid-template-columns:minmax(0,1fr)}#melodex-designs .mx-summary{display:none}#melodex-designs .mx-studio .mx-summary{display:none}#melodex-designs .mx-window{min-height:970px}#melodex-designs .mx-signature .mx-summary{display:block}#melodex-designs .mx-signature .mx-summary{padding:18px}#melodex-designs .mx-signature .mx-summary .mx-summary-name{font-size:19px;margin-bottom:4px}#melodex-designs .mx-signature .mx-summary .mx-field-title{margin-top:8px}#melodex-designs .mx-signature .mx-summary .mx-field-row{grid-template-columns:1fr 1fr}#melodex-designs .mx-signature .mx-summary .mx-summary-note{display:none}#melodex-designs .mx-signature .mx-bottom{align-items:stretch;flex-direction:column}#melodex-designs .mx-signature .mx-grid{gap:16px}#melodex-designs .mx-studio-shell{grid-template-columns:54px minmax(0,1fr)}#melodex-designs .mx-rail{padding-left:8px;padding-right:8px}#melodex-designs .mx-body,#melodex-designs .mx-flow .mx-body,#melodex-designs .mx-signature .mx-body{padding:25px}#melodex-designs .mx-studio .mx-body{padding:25px 21px}}
 @media(max-width:480px){#melodex-designs .mx-window{border-radius:12px;min-height:1050px}#melodex-designs .mx-top,#melodex-designs .mx-signature .mx-top,#melodex-designs .mx-studio .mx-top{padding:18px 98px 18px 18px;min-height:77px}#melodex-designs .mx-top-end{display:none}#melodex-designs .mx-brand-label{display:none}#melodex-designs .mx-word{font-size:23px}#melodex-designs .mx-brand img{width:32px;height:32px}#melodex-designs .mx-window h1,#melodex-designs .mx-studio h1{font-size:29px}#melodex-designs .mx-signature h1{font-size:34px}#melodex-designs .mx-body,#melodex-designs .mx-flow .mx-body,#melodex-designs .mx-signature .mx-body,#melodex-designs .mx-studio .mx-body{padding:23px 17px}#melodex-designs .mx-panel,#melodex-designs .mx-studio .mx-panel,#melodex-designs .mx-signature .mx-panel{padding:17px}#melodex-designs .mx-studio-shell{display:block}#melodex-designs .mx-rail{display:none}#melodex-designs .mx-steps{gap:8px;font-size:10px;margin-top:22px}#melodex-designs .mx-step{gap:5px}#melodex-designs .mx-step-line{width:12px}#melodex-designs .mx-step b{width:20px;height:20px}#melodex-designs .mx-bottom{align-items:stretch;flex-direction:column}#melodex-designs .mx-primary{width:100%}#melodex-designs .mx-field-row{gap:12px}#melodex-designs .mx-field-row select{font-size:12px}#melodex-designs .mx-mode{gap:16px}#melodex-designs .mx-mode button{font-size:11px}#melodex-designs .mx-result-options{grid-template-columns:1fr}#melodex-designs .mx-option{min-height:76px}#melodex-designs .mx-foot{align-items:flex-start}#melodex-designs .mx-foot span:last-child{display:none}#melodex-designs .mx-chip{min-height:40px}#melodex-designs .mx-quiet{min-height:40px}#melodex-designs .mx-secondary{min-height:42px}#melodex-designs .mx-window textarea,#melodex-designs .mx-window select,#melodex-designs .mx-window input[type=text]{font-size:16px!important}#melodex-designs .mx-signature textarea{min-height:185px}}
@@ -292,7 +261,7 @@ html{color-scheme:light}body{margin:0;background:#eeedf3;font-family:'DM Sans','
 #melodex-designs .mx-motion-toggle svg,#melodex-designs .mx-mobile-motion svg{width:16px;height:16px}
 #melodex-designs .mx-motion-toggle:hover,#melodex-designs .mx-mobile-motion:hover{background:var(--mx-soft);border-color:var(--mx-accent)}
 #melodex-designs .mx-mobile-motion{display:none}
-#melodex-designs.mx-motion-paused *,#melodex-designs.mx-motion-paused *::before,#melodex-designs.mx-motion-paused *::after{animation-play-state:paused!important;scroll-behavior:auto!important}
+#melodex-designs.mx-motion-paused *,#melodex-designs.mx-motion-paused *::before,#melodex-designs.mx-motion-paused *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 #melodex-designs .mx-small,#melodex-designs .mx-input-help{font-size:13px;line-height:1.65}
 #melodex-designs .mx-window textarea{font-size:15px;line-height:1.75;letter-spacing:.005em}
 @media(max-width:520px){#melodex-designs .mx-top-end{gap:8px}#melodex-designs .mx-motion-toggle{display:inline-grid!important;width:34px;height:34px;min-width:34px}#melodex-designs .mx-mobile-motion{display:none!important}}
@@ -304,6 +273,6 @@ html{color-scheme:light}body{margin:0;background:#eeedf3;font-family:'DM Sans','
 @font-face{font-family:'JUST Sans';font-style:normal;font-weight:800;font-display:swap;src:url('/assets/just-sans-800.woff2') format('woff2')}
 #melodex-designs,#melodex-designs .mx-window,#melodex-designs .mx-window h1,#melodex-designs .mx-window h2,#melodex-designs .mx-window h3{font-family:'JUST Sans','DM Sans','Segoe UI',sans-serif}
 #melodex-designs .mx-wordmark{height:32px;width:141px;object-fit:contain;display:block}
-#melodex-designs .mx-flow .mx-wordmark{filter:brightness(0) invert(1)}
+
 
 #melodex-designs .mx-brand img.mx-wordmark{width:141px!important;height:32px!important;object-fit:contain}

@@ -22,3 +22,12 @@ Aranjman önerileri yerel kural tabanlı motorla hazırlanır.
 
 MAİS Studio koruma talimatları için AGENTS.md dosyasına uyun. Hiçbir mevcut MAİS
 Studio kaynağı bu proje için değiştirilmemelidir.
+
+## Ortak tema düzeni
+
+Stüdyo, Akış ve İmza tek çalışma alanını paylaşır. Düzen ve kontroller `ui/index.html`
+ve `ui/site.css` içinde, yalnızca renkler `ui/themes.css` içinde tutulur. Tema geçişi
+formu yeniden oluşturmaz; düzenlenmiş çıktıyı, seçimleri ve çalan sesi korur.
+Animasyonlar kapalıyken yeni aranjman kartları görünür kalır.
+
+Windows kaynakları ve yayın adımları için `windows/README.md` dosyasına bakın.

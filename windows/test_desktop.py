@@ -1,0 +1,48 @@
+import base64
+import hashlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from project_store import read_project, save_project
+from updater import canonical, verify_manifest, verified_file, version_tuple
+
+
+class DesktopSafetyTests(unittest.TestCase):
+    def test_project_preserves_audio_and_rejects_archive_paths(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'song.melodex'
+            state={'form':{'brief':'Şarkı fikrim'},'theme':'Stüdyo'}
+            save_project(path,state,b'RIFF-source',b'RIFF-reference')
+            restored,files=read_project(path)
+            self.assertEqual(restored,state)
+            self.assertEqual(files['source.wav'],b'RIFF-source')
+            with zipfile.ZipFile(path,'w') as archive:
+                archive.writestr('../outside.txt','bad')
+                archive.writestr('project.json',json.dumps({'application':'Melodex','format_version':1,'state':state}))
+            with self.assertRaises(ValueError):read_project(path)
+            self.assertFalse((Path(folder).parent/'outside.txt').exists())
+
+    def test_signed_update_rejects_tampering_and_wrong_host(self):
+        key=Ed25519PrivateKey.generate()
+        public=key.public_key().public_bytes_raw()
+        payload={'version':'1.0.1','url':'https://github.com/endisch/melodex-releases/releases/download/v1.0.1/Melodex-Setup-1.0.1-x64.exe','size':1000001,'sha256':'0'*64}
+        def signed(value):return {'payload':value,'signature':base64.b64encode(key.sign(canonical(value))).decode()}
+        self.assertEqual(verify_manifest(signed(payload),public),payload)
+        document=signed(payload.copy());document['payload']['version']='9.0.0'
+        with self.assertRaises(Exception):verify_manifest(document,public)
+        with self.assertRaises(ValueError):verify_manifest(signed({**payload,'url':'https://example.org/run.exe'}),public)
+        self.assertGreater(version_tuple('1.0.10'),version_tuple('1.0.9'))
+
+    def test_installer_integrity_check(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'setup.exe';path.write_bytes(b'example')
+            payload={'size':7,'sha256':hashlib.sha256(b'example').hexdigest()}
+            self.assertTrue(verified_file(path,payload))
+            path.write_bytes(b'changed')
+            self.assertFalse(verified_file(path,payload))
+
+if __name__=='__main__':unittest.main()
