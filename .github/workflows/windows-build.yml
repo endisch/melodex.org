@@ -2,10 +2,10 @@ name: Windows derlemesi
 
 # Kurulum dosyasını derler ve sınar. İmzalama anahtarı BURADA KULLANILMAZ ve depoya/CI'ya konmaz:
 # güncelleme bildirimi (windows.json) yayıncının kendi bilgisayarında imzalanır.
+# Yayınlar artık yayıncının bilgisayarındaki yayın hattından (windows/yayinla.py) çıkar; bu iş yalnızca elle
+# başlatılır, etiket göndermek bu işi çalıştırmaz.
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 
 permissions:
   contents: read
