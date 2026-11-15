@@ -123,11 +123,13 @@ class UpdateExperienceTests(unittest.TestCase):
             self.assertEqual(json.loads(output.read_text(encoding='utf-8'))['payload']['notes'],'Melodex Windows aranjman stüdyosu.')
 
 class ReleasePipelineTests(unittest.TestCase):
-    def test_tag_selection_is_numeric_and_ignores_other_tags(self):
-        from yayinla import newest_tag,tag_version
-        self.assertEqual(newest_tag(['v2.0.0','v2.10.0','v2.9.9','beta','v2.1','x2.99.0']),'v2.10.0')
-        self.assertIsNone(newest_tag(['latest','v1']))
-        self.assertEqual(tag_version('v2.1.0'),(2,1,0))
+    def test_version_is_read_from_the_app_source_and_tags_compare_numerically(self):
+        from yayinla import source_version,tag_version
+        self.assertEqual(source_version("import x\nVERSION = '2.10.3'\n"),'2.10.3')
+        self.assertIsNone(source_version("VERSION = 'dev'\n"))
+        self.assertEqual(source_version((Path(__file__).parent/'melodex_windows.py').read_text(encoding='utf-8')),
+                         (Path(__file__).parent/'version.txt').read_text(encoding='utf-8').split("'FileVersion','")[1].split("'")[0])
+        self.assertGreater(tag_version('v2.10.0'),tag_version('v2.9.9'))
         with self.assertRaises(ValueError):tag_version('2.1.0')
 
     def test_repository_versions_agree_with_the_next_release(self):

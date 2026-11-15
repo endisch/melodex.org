@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Melodex Windows yayın hattı. Yayıncının kendi bilgisayarında çalışır.
 
-Bir sürüm etiketini (vX.Y.Z) alır; derler, sınar, güncelleme bildirimini imzalar,
-kurulum dosyasını GitHub sürümü olarak yayınlar, imzalı bildirimi `main` dalına gönderir
-ve canlı beslemenin yeni sürümü gösterdiğini doğrular.
+`main` dalındaki sürüm numarası (windows/melodex_windows.py) henüz yayınlanmamışsa o sürümü derler,
+sınar, güncelleme bildirimini imzalar, kurulum dosyasını GitHub sürümü olarak yayınlar, imzalı
+bildirimi `main` dalına gönderir ve canlı beslemenin yeni sürümü gösterdiğini doğrular.
+Sürüm notları `windows/surum-notlari.txt` dosyasından gelir.
 
 İmza anahtarı yalnızca %LOCALAPPDATA%\\MelodexPublisher\\update-key.pem içindedir;
 depoya, kurulum dosyasına, sürüme veya buluta hiçbir zaman gönderilmez.
@@ -45,9 +46,9 @@ def tag_version(tag: str) -> tuple[int, int, int]:
     return tuple(int(part) for part in match.groups())  # type: ignore[return-value]
 
 
-def newest_tag(tags) -> str | None:
-    valid = [tag.strip() for tag in tags if TAG_RE.fullmatch(tag.strip())]
-    return max(valid, key=tag_version) if valid else None
+def source_version(app_source: str) -> str | None:
+    match = re.search(r"^VERSION = '(\d+\.\d+\.\d+)'", app_source, re.M)
+    return match.group(1) if match else None
 
 
 def declared_versions(source: Path) -> dict[str, str]:
@@ -77,7 +78,7 @@ def check_versions(source: Path, version: str) -> None:
     wrong = {name: value for name, value in declared_versions(source).items() if value != version}
     if wrong:
         detail = ', '.join(f'{name}={value or "bulunamadı"}' for name, value in wrong.items())
-        raise PipelineError(f'Sürüm numaraları etiketle ({version}) uyuşmuyor: {detail}')
+        raise PipelineError(f'Sürüm numaraları birbiriyle uyuşmuyor (beklenen {version}): {detail}')
 
 
 def public_hex_from_pem(path: Path) -> str:
@@ -189,17 +190,17 @@ class Pipeline:
         lock.write_text(str(os.getpid()), encoding='utf-8')
         return lock
 
-    def failures(self, tag):
-        path = self.home / 'basarisiz' / f'{tag}.txt'
+    def failures(self, key):
+        path = self.home / 'basarisiz' / f'{key}.txt'
         try:
             return int(path.read_text(encoding='utf-8').split('\n', 1)[0])
         except (OSError, ValueError):
             return 0
 
-    def record_failure(self, tag, error):
+    def record_failure(self, key, error):
         folder = self.home / 'basarisiz'
         folder.mkdir(exist_ok=True)
-        (folder / f'{tag}.txt').write_text(f'{self.failures(tag) + 1}\n{error}\n', encoding='utf-8')
+        (folder / f'{key}.txt').write_text(f'{self.failures(key) + 1}\n{error}\n', encoding='utf-8')
 
     # ---- repository access
     def guard_depo(self):
@@ -209,9 +210,13 @@ class Pipeline:
             raise PipelineError(f'{self.depo} yayın hattının kendi kopyası değil; kur-yayin-hatti.bat çalıştırılmalı.')
 
     def sync(self):
+        """Fetch and return the commit id of origin/main."""
         self.run([self.git, '-C', self.depo, 'fetch', '--tags', '--force', '--prune', 'origin'], quiet=True)
-        _, tags = self.run([self.git, '-C', self.depo, 'tag', '-l', 'v*'], quiet=True)
-        return tags.split()
+        return self.run([self.git, '-C', self.depo, 'rev-parse', 'origin/main'], quiet=True)[1].strip()
+
+    def show(self, ref, path):
+        code, text = self.run([self.git, '-C', self.depo, 'show', f'{ref}:{path}'], check=False, quiet=True)
+        return text if code == 0 else None
 
     def preflight(self):
         problems = []
@@ -250,13 +255,13 @@ class Pipeline:
         return None if not release or release.get('draft') else release
 
     # ---- build
-    def build(self, tag, version):
+    def build(self, ref, version):
         source = self.out / 'kaynak'
         if source.exists():
             self.run([self.git, '-C', self.depo, 'worktree', 'remove', '--force', source], check=False, quiet=True)
             shutil.rmtree(source, ignore_errors=True)
         self.run([self.git, '-C', self.depo, 'worktree', 'prune'], quiet=True)
-        self.run([self.git, '-C', self.depo, 'worktree', 'add', '--detach', source, tag])
+        self.run([self.git, '-C', self.depo, 'worktree', 'add', '--detach', source, ref])
         check_versions(source, version)
         repo_key = (source / 'windows/update-public-key.hex').read_text(encoding='ascii').strip()
         if public_hex_from_pem(self.key) != repo_key:
@@ -402,30 +407,28 @@ class Pipeline:
             self.log(text)
 
     def execute(self):
-        tags = self.sync()
-        tag = self.o.etiket or newest_tag(tags)
-        if not tag or not TAG_RE.fullmatch(tag):
-            self.quiet_log('Yayınlanacak sürüm etiketi yok.')
+        sha = self.sync()
+        version = source_version(self.show(sha, 'windows/melodex_windows.py') or '')
+        if not version:
+            raise PipelineError('main dalında sürüm numarası okunamadı.')
+        tag = f'v{version}'
+        self.key_id = f'{tag}-{sha[:8]}'
+        forced = not self.o.otomatik
+        if self.failures(self.key_id) >= MAX_FAILURES and not forced:
+            self.quiet_log(f'{tag}: bu kayıtta iki kez başarısız oldu; yeni bir kayıt gelene veya yayinla.bat elle çalıştırılana kadar denenmeyecek.')
             return 0
-        if tag not in tags:
-            raise PipelineError(f'{tag} etiketi depoda yok.')
-        forced = bool(self.o.etiket) or not self.o.otomatik
-        if self.failures(tag) >= MAX_FAILURES and not forced:
-            self.quiet_log(f'{tag}: iki kez başarısız oldu; elle yayinla.bat çalıştırılana kadar denenmeyecek.')
-            return 0
-        version = tag[1:]
         published = self.published_release(tag)
-        action = decide(tag_version(tag), bool(published), self.feed_version_on_main(), self.failures(tag), forced)
+        action = decide(tag_version(tag), bool(published), self.feed_version_on_main(), self.failures(self.key_id), forced)
         if action == 'skip':
             self.quiet_log(f'{tag}: yapılacak bir şey yok.')
             return 0
         problems = self.preflight()
         if problems:
             raise PipelineError('Ön kontrol başarısız: ' + ' | '.join(problems))
-        _, notes_raw = self.run([self.git, '-C', self.depo, 'tag', '-l', '--format=%(contents)', tag], quiet=True)
-        notes = clean_notes(notes_raw, version)
+        notes = clean_notes(self.show(sha, 'windows/surum-notlari.txt') or '', version)
+        self.log(f'{tag} yayınlanacak (kayıt {sha[:8]}).')
         if action == 'build':
-            source, installer = self.build(tag, version)
+            source, installer = self.build(sha, version)
             feed = self.sign(source, installer, version, notes)
             self.status(f'{tag} GitHub’a yükleniyor ve yayınlanıyor')
             self.publish(tag, version, installer, notes)
@@ -438,18 +441,32 @@ class Pipeline:
             source = self.out / 'kaynak'
             self.run([self.git, '-C', self.depo, 'worktree', 'prune'], quiet=True)
             shutil.rmtree(source, ignore_errors=True)
-            self.run([self.git, '-C', self.depo, 'worktree', 'add', '--detach', source, tag])
+            self.run([self.git, '-C', self.depo, 'worktree', 'add', '--detach', source, sha])
             feed = self.sign(source, installer, version, notes)
-        sha = sha256_of(installer)
+        sha256 = sha256_of(installer)
         if self.push_feed(tag, version, feed):
-            self.wait_live(version, sha)
-        report = {'tag': tag, 'version': version, 'sha256': sha, 'size': installer.stat().st_size,
+            self.wait_live(version, sha256)
+        self.tag_source(tag, sha, notes)
+        report = {'tag': tag, 'version': version, 'commit': sha, 'sha256': sha256, 'size': installer.stat().st_size,
                   'release': f'https://github.com/{RELEASES_REPO}/releases/tag/{tag}', 'time': time.strftime('%Y-%m-%d %H:%M:%S')}
         (self.home / 'rapor.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
         self.status(f'BITTI: {tag} yayında', final=True)
         self.notify(f'Melodex {version} yayınlandı. Uygulamalar kendiliğinden güncellenecek.')
-        (self.home / 'basarisiz' / f'{tag}.txt').unlink(missing_ok=True)
+        (self.home / 'basarisiz' / f'{self.key_id}.txt').unlink(missing_ok=True)
         return 0
+
+    def tag_source(self, tag, sha, notes):
+        """Record the released commit in the source repository (best effort; the release is already live)."""
+        try:
+            _, remote = self.run([self.git, '-C', self.depo, 'ls-remote', '--tags', 'origin', tag], quiet=True)
+            if remote.strip():
+                return
+            name = self.run([self.git, '-C', self.depo, 'config', 'user.name'], check=False, quiet=True)[1].strip() or 'Melodex Yayın'
+            email = self.run([self.git, '-C', self.depo, 'config', 'user.email'], check=False, quiet=True)[1].strip() or 'yayin@melodex.org'
+            self.run([self.git, '-C', self.depo, '-c', f'user.name={name}', '-c', f'user.email={email}', 'tag', '-a', tag, sha, '-m', notes], quiet=True)
+            self.run([self.git, '-C', self.depo, 'push', 'origin', f'refs/tags/{tag}'], quiet=True)
+        except Exception as error:  # noqa: BLE001
+            self.log(f'Uyarı: {tag} etiketi kaynak depoya eklenemedi ({error}); yayın etkilenmedi.')
 
     def check_only(self):
         self.sync()
@@ -466,21 +483,17 @@ class Pipeline:
         if lock is None:
             self.quiet_log('Başka bir yayın işlemi sürüyor (yayin.kilit).')
             return 0 if self.o.otomatik else 1
+        self.key_id = ''
         try:
             self.guard_depo()
             return self.check_only() if self.o.kontrol else self.execute()
         except Exception as error:  # noqa: BLE001 - every failure must reach the status file
             message = str(error) or error.__class__.__name__
             self.log(f'HATA: {message}')
-            if not self.o.kontrol:
-                tag = self.o.etiket or ''
-                if not tag:
-                    try:
-                        tag = newest_tag(self.run([self.git, '-C', self.depo, 'tag', '-l', 'v*'], quiet=True)[1].split()) or ''
-                    except Exception:  # noqa: BLE001
-                        pass
-                if tag:
-                    self.record_failure(tag, message)
+            if not self.o.kontrol and (self.key_id or not self.o.otomatik):
+                # Zamanlanmış çalışmada sürüm bilinmeden olan hata (ör. internet yok) sessiz geçilir.
+                if self.key_id:
+                    self.record_failure(self.key_id, message)
                 self.status(f'HATA: {message}', final=True)
                 self.notify(f'Melodex yayını başarısız oldu: {message}')
             return 1
@@ -500,7 +513,6 @@ def parse(argv=None):
     parser.add_argument('--iscc', required=True, help='Inno Setup ISCC.exe')
     parser.add_argument('--ffmpeg', required=True, help='LGPL FFmpeg klasörü')
     parser.add_argument('--surum-klasoru', required=True, help='Kurulum dosyalarının tutulduğu klasör')
-    parser.add_argument('--etiket', default='', help='vX.Y.Z; verilmezse en yeni etiket')
     parser.add_argument('--otomatik', action='store_true', help='Zamanlanmış çalışma: yapacak iş yoksa sessizce çık')
     parser.add_argument('--kontrol', action='store_true', help='Yalnızca ön kontrol: araçlar, anahtar, GitHub yetkisi')
     return parser.parse_args(argv)

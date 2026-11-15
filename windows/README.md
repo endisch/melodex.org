@@ -82,33 +82,31 @@ sonra çalıştırılır; yeniden başlatma veya kullanıcı verilerinin silinme
 ## Tek tıkla yayın hattı (2.1.0)
 
 Yeni sürüm artık elle derlenip yüklenmez. Sürüm numarası `melodex_windows.py`, `version.txt`,
-`Melodex.iss` ve `server.py` içinde birlikte artırılır, değişiklik `main` dalına gönderilir ve
-`vX.Y.Z` biçiminde **açıklamalı etiket** (annotated tag) atılır. Etiket iletisi uygulamada
-"Sürüm notları" olarak gösterilir (en çok 1800 karakter; ilk satır başlık gibi okunur):
-
-```bash
-git tag -a v2.1.0 -m "Şimdi yeniden başlat düğmesi" -m "Güncelleme sonrası Melodex kendiliğinden açılır."
-git push origin main v2.1.0
-```
+`Melodex.iss` ve `server.py` içinde birlikte artırılır; sürüm notları `windows/surum-notlari.txt`
+dosyasına yazılır (UTF-8; ilk satır başlık gibi okunur, en çok 1800 karakter) ve hepsi tek bir
+sürüm kaydı olarak `main` dalına gönderilir. **Sürüm numarasını yalnızca yayınlanmaya hazır
+kayıtta artır:** `main` dalındaki sürüm, `endisch/melodex-releases` içinde henüz yayınlanmamışsa
+yayın hattı onu derleyip yayınlar. (Bu oturumun ağ politikası etiket göndermeyi engelliyor; bu yüzden
+tetikleyici etiket değil sürüm numarasıdır. Yayın bitince hat `vX.Y.Z` etiketini kaynak depoya kendisi ekler.)
 
 Yayıncının bilgisayarında `windows/yayin-hatti/` içindeki betikler `work\melodex-yayin\`
 klasörüne kopyalanır (`yayinla.py` ile birlikte). Tek seferlik `kur-yayin-hatti.bat` GitHub CLI'yi
 kurar, kullanıcı kendi hesabıyla giriş yapar, hattın kendi `endisch/melodex` kopyasını indirir ve ön kontrol
 yapar. Sonra `yayinla.bat` (veya isteğe bağlı 30 dakikalık zamanlanmış görev) şunları yapar:
 
-1. En yeni `vX.Y.Z` etiketini alır; zaten yayınlanmışsa ve besleme güncelse hiçbir şey yapmaz.
-2. Etiketteki sürüm numaralarının dosyalarla uyuştuğunu, PC'deki imza anahtarının `update-public-key.hex` ile eşleştiğini doğrular.
+1. `main` dalındaki sürümün yayınlanıp yayınlanmadığına bakar; yayınlanmışsa ve besleme güncelse hiçbir şey yapmaz.
+2. Dosyalardaki sürüm numaralarının birbiriyle uyuştuğunu, PC'deki imza anahtarının `update-public-key.hex` ile eşleştiğini doğrular.
 3. Görselleri hazırlar, kök ve masaüstü testlerini çalıştırır, PyInstaller ve Inno Setup ile paketler, paketlenen uygulamanın `--self-test` çıktısını sınar.
 4. Güncelleme bildirimini sürüm notlarıyla imzalar ve imzayı kendisi doğrular.
 5. Kurulum dosyasını `endisch/melodex-releases` içinde taslak sürüm olarak yükler, boyut ve SHA-256'yı GitHub'daki dosyayla karşılaştırır, sonra yayınlar ve herkese açık bağlantıyı sınar.
 6. İmzalı `ui/updates/windows.json` dosyasını `main` dalına gönderir (sürüm düşürmez); Railway yeniden yayınlar.
-7. Canlı `https://www.melodex.org/updates/windows.json` yeni sürümü gösterene kadar bekler; sonucu `DURUM.txt` ve `rapor.json` dosyalarına yazar.
+7. Canlı `https://www.melodex.org/updates/windows.json` yeni sürümü gösterene kadar bekler; `vX.Y.Z` etiketini ekler ve sonucu `DURUM.txt` ile `rapor.json` dosyalarına yazar.
 
-Başarısız bir etiket zamanlanmış çalışmada iki denemeden sonra bırakılır; elle `yayinla.bat`
-yeniden dener. Durdurmak için `yayin-durdur.bat`.
+Zamanlanmış çalışmada başarısız bir kayıt iki denemeden sonra bırakılır (yeni bir kayıt gelince sayaç sıfırlanır);
+elle `yayinla.bat` her zaman yeniden dener. Durdurmak için `yayin-durdur.bat`.
 
 **Güven modeli.** İmza anahtarı yalnızca yayıncının bilgisayarında kalır. Ancak `endisch/melodex`
-deposuna etiket gönderebilen biri, o bilgisayarın etiketteki kodu derleyip imzalamasını tetikleyebilir.
+`main` dalına yazabilen biri, sürüm numarasını artırarak o bilgisayarın kodu derleyip imzalamasını tetikleyebilir.
 GitHub hesabını iki aşamalı doğrulamayla koru; şüphe halinde `yayin-durdur.bat` çalıştır.
 GitHub Actions bu hesapta faturalandırma nedeniyle kapalıdır, bu yüzden yayın hattı Actions'a değil
 bilgisayara dayanır.

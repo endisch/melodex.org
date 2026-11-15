@@ -1,0 +1,3 @@
+Şimdi yeniden başlat ve sürüm notları
+
+Güncelleme hazır olduğunda neler değiştiğini görürsün ve istersen "Şimdi yeniden başlat" ile hemen kurarsın; Melodex kurulum bitince kendiliğinden açılır. "Sonra" dersen güncelleme, Melodex'i kapattığında sessizce kurulur.
