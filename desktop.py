@@ -16,7 +16,8 @@ import numpy as np
 from audio_engine import RHYTHMS, SAMPLE_RATE, analyze, make_drums, parse_steps, read_audio, render_reference, save_wav, resample_audio
 from arrangement_engine import build_creative_plan
 from creative_assistant import expand_brief
-from music_direction import forbidden_instruments
+from music_direction import (forbidden_instruments, parse_instrument_choice, excluded_for_choice,
+                             apply_instrument_choice, instrument_catalog_public, is_blocked)
 from music_direction import resolve_input_defaults
 from prompts import build_prompts, suggest_gear
 
@@ -79,7 +80,8 @@ class ReferenceAPI:
         self.window = window
 
     def bootstrap(self):
-        return {"ok": True, "presets": self.presets, "output_dir": str(self.output_dir)}
+        return {"ok": True, "presets": self.presets, "output_dir": str(self.output_dir),
+                "instrument_groups": instrument_catalog_public()}
 
     def choose_audio(self):
         try:
@@ -293,15 +295,22 @@ class ReferenceAPI:
             bpm = int(data.get("target_bpm", 100))
             rhythm = str(data.get("rhythm", ""))
             profile_bpm = int(RHYTHMS.get(rhythm, (bpm,))[0])
+            use, avoid, only = parse_instrument_choice(data)
+            notes = []
             if bool(data.get("auto_technical", True)):
-                resolved = expand_brief(str(data.get("brief", "")), rhythm, bpm, genre_hint=str(data.get("genre", "")), has_lyrics=bool(data.get("lyrics")))
+                resolved = expand_brief(str(data.get("brief", "")), rhythm, bpm, genre_hint=str(data.get("genre", "")),
+                                        has_lyrics=bool(data.get("lyrics")), use=use, avoid=avoid, only=only)
                 genre = resolved["genre"]
                 instruments = resolved["instruments"]
                 mood = resolved["mood"]
+                notes = resolved.get("instrument_notes", [])
             else:
                 genre = str(data.get("genre", ""))
                 instruments = str(data.get("instruments", ""))
                 mood = str(data.get("mood", ""))
+                if use or avoid:
+                    instruments, notes = apply_instrument_choice(
+                        instruments, use, only, excluded_for_choice(str(data.get("brief", "")), use, avoid, only))
             if str(data.get("genre", "")).strip():
                 genre = compose_genre(data.get("genre"), data.get("fusion_genre"))
             lyrics = str(data.get("lyrics", ""))
@@ -311,10 +320,14 @@ class ReferenceAPI:
                     source_bpm = int(data.get("source_bpm"))
                 except (TypeError, ValueError):
                     source_bpm = None
-            plan_bpm = bpm
+            # Elle kalmış bir tempo öneriye bağlanmaz; öneri ritmin kendi temposundan türetilir.
+            plan_bpm = bpm if data.get("auto_tempo") else profile_bpm
             plan = build_creative_plan(genre, instruments, mood, rhythm, plan_bpm, lyrics, source_bpm=source_bpm,
-                                       excluded=forbidden_instruments(str(data.get("brief", ""))))
+                                       excluded=excluded_for_choice(str(data.get("brief", "")), use, avoid, only),
+                                       only_selected=only)
             plan['applied'] = {'target_bpm': bpm, 'rhythm': rhythm, 'genre': genre}
+            plan['instruments'] = instruments
+            plan['instrument_notes'] = notes
             return {'ok': True, 'plan': plan}
         except Exception as exc:
             return {"ok": False, "message": str(exc)}
@@ -355,7 +368,13 @@ class ReferenceAPI:
             rhythm = str(data.get("rhythm", ""))
             pattern_steps = int(data.get("pattern_steps", 16))
             rhythm_reference = samples is None and pattern_steps != 16
-            resolved = expand_brief(brief, rhythm, target_bpm, genre_hint=str(data.get("genre", "")), has_lyrics=bool(data.get("lyrics"))) if automatic else {}
+            use, avoid, only = parse_instrument_choice(data)
+            excluded = excluded_for_choice(brief, use, avoid, only)
+            resolved = expand_brief(brief, rhythm, target_bpm, genre_hint=str(data.get("genre", "")),
+                                    has_lyrics=bool(data.get("lyrics")), use=use, avoid=avoid, only=only) if automatic else {}
+            if not automatic and (use or avoid):
+                listed, resolved["instrument_notes"] = apply_instrument_choice(str(data.get("instruments", "")), use, only, excluded)
+                resolved["instruments"] = listed
             if str(data.get("genre", "")).strip():
                 resolved["genre"] = compose_genre(data.get("genre"), data.get("fusion_genre"))
 
@@ -369,7 +388,8 @@ class ReferenceAPI:
 
             selected_arrangement = str(data.get("arrangement_plan", "")).strip()
             selected_traffic = str(data.get("song_traffic", "")).strip()
-            additions = [item.strip() for item in str(data.get("instrument_additions", "")).split(",") if item.strip()]
+            additions = [] if only else [item.strip() for item in str(data.get("instrument_additions", "")).split(",") if item.strip()
+                                         and not is_blocked(item.strip(), excluded)]
             if selected_arrangement:
                 resolved["arrangement"] = selected_arrangement
             if additions:
@@ -394,6 +414,7 @@ class ReferenceAPI:
                 rhythm_reference=rhythm_reference, song_traffic=selected_traffic,
                 meter_override=str(data.get("selected_meter", "")) if samples is not None else "",
                 brief=brief, include_gear=bool(data.get("include_gear", False)),
+                excluded=excluded, only_selected=only,
             )
             resolved.update(target_bpm=target_bpm, rhythm=rhythm)
             wav = None
@@ -438,7 +459,8 @@ class ReferenceAPI:
                 wav = self.output_dir / f"{prefix}_{stamp}.wav"
                 save_wav(wav, rendered)
                 self.last_reference_path = wav
-            return {"ok": True, **values, "resolved": resolved, "wav_path": str(wav) if wav else None,
+            return {"ok": True, **values, "resolved": resolved, "instrument_notes": resolved.get("instrument_notes", []),
+                    "wav_path": str(wav) if wav else None,
                     "reference_available": wav is not None,
                     "reference_kind": reference_kind,
                     "output_dir": str(self.output_dir)}
@@ -706,7 +728,7 @@ def self_test():
         assert audio_result["reference_kind"] == "source" and Path(audio_result["wav_path"]).exists()
         assert audio_result["reference_available"] and api.last_reference_path is not None
 
-        # Kullanıcının yüklediği dosya yeniden işlenip ikinci bir referans dosyasına dönüştürülmez.
+        # Kullanıcının yüklediği dosya ritim eklenmeden, yalnızca Suno'ya uygun örnekleme hızına çevrilerek referans olur.
         api.source_origin = "upload"
         uploaded_result = api.generate({
             "brief": "Hüzünlü soft rock", "auto_technical": True,
@@ -717,8 +739,8 @@ def self_test():
         })
         assert uploaded_result["ok"], uploaded_result
         assert uploaded_result["reference_kind"] == "uploaded"
-        assert uploaded_result["wav_path"] is None and not uploaded_result["reference_available"]
-        assert api.last_reference_path is None
+        assert uploaded_result["reference_available"] and Path(uploaded_result["wav_path"]).exists()
+        assert api.last_reference_path is not None
     finally:
         globals()["OUTPUT"] = old_output
 

@@ -190,6 +190,57 @@ class PromptQualityTests(unittest.TestCase):
         self.assertIn('Dramatik giriş', titles['Turkish arabesque, dramatic orchestral pop'])
         self.assertNotIn('Kanca odaklı', sum(titles.values(), []))
 
+    def test_picked_instruments_lead_the_list_and_extras_stay(self):
+        result = expand_brief('Sakin bir şarkı', 'Pop / 4-4', 90, genre_hint='contemporary pop', use=['piano', 'violin'])
+        first = [item.strip() for item in result['instruments'].split(',')][:2]
+        self.assertTrue(any('piano' in item for item in first[:1]), result['instruments'])
+        self.assertIn('violin', result['instruments'])
+        self.assertGreater(len(result['instruments'].split(',')), 2)
+
+    def test_picked_exclusions_leave_every_output(self):
+        request = self.request(instruments_avoid=['drum', 'guitar'], genre='contemporary pop', rhythm='Pop / 4-4')
+        plan = self.api.creative_options(request)['plan']
+        self.assertNotRegex(plan['instruments'].lower(), r'drum|guitar')
+        for item in plan['arrangements'] + plan['compatible'] + plan['surprise']:
+            self.assertNotRegex(' '.join(str(value) for value in item.values()).lower(), r'drum|guitar')
+        selected = plan['arrangements'][0]
+        result = self.api.generate({**request, 'arrangement_plan': selected['arrangement'], 'song_traffic': selected['song_traffic'],
+                                    'instrument_additions': 'acoustic guitar, muted trumpet'})
+        self.assertTrue(result['ok'], result)
+        text = (result['style'] + result['lyrics']).lower()
+        self.assertNotRegex(text, r'drum|guitar|\bkick\b|snare')
+        self.assertIn('muted trumpet', text)
+
+    def test_only_selected_keeps_the_ensemble_exact(self):
+        request = self.request(instruments_use=['piano', 'violin', 'cello'], instruments_only=True,
+                               genre='contemporary pop', rhythm='Pop / 4-4')
+        plan = self.api.creative_options(request)['plan']
+        self.assertTrue(plan['only_selected'])
+        self.assertEqual(plan['compatible'] + plan['surprise'], [])
+        self.assertEqual(sorted(item.strip() for item in plan['instruments'].split(',')),
+                         sorted(['piano', 'expressive solo violin', 'warm cello']))
+        selected = plan['arrangements'][2]
+        result = self.api.generate({**request, 'arrangement_plan': selected['arrangement'], 'song_traffic': selected['song_traffic'],
+                                    'instrument_additions': 'muted trumpet'})
+        self.assertTrue(result['ok'], result)
+        self.assertNotIn('muted trumpet', result['style'].lower())
+        self.assertNotRegex(result['style'].lower(), r'drum|guitar|bass|synth|percussion')
+        self.assertNotIn('surprise instrument', selected['arrangement'])
+
+    def test_conflicting_picks_are_explained_and_unknown_ids_ignored(self):
+        from music_direction import parse_instrument_choice
+        self.assertEqual(parse_instrument_choice({'instruments_use': ['piano', 'nope', 'violin'],
+                                                  'instruments_avoid': ['piano', 'drum'], 'instruments_only': True}),
+                         (['violin'], ['piano', 'drum'], True))
+        self.assertEqual(parse_instrument_choice({'instruments_only': True}), ([], [], False))
+        result = expand_brief('Sakin bir şarkı', 'Pop / 4-4', 90, genre_hint='contemporary pop', use=['violin'], avoid=['string'])
+        self.assertTrue(result['instrument_notes'])
+        self.assertNotIn('violin', result['instruments'])
+
+    def test_string_exclusion_does_not_remove_a_nylon_string_guitar(self):
+        from music_direction import filter_instruments
+        self.assertEqual(filter_instruments('nylon-string guitar, chamber strings, cello', ['string']), 'nylon-string guitar')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -113,7 +113,7 @@ FAMILIES = (
      r'drum\w*|davul|breakbeat\w*|dembow|\bkick\b|\bsnare\b|hi-?hats?|\bclaps?\b'),
     ('percussion', ('perküsyon', 'perkusyon', 'percussion'), r'percussion|darbuka|shaker|conga\w*|tambourine'),
     ('piano', ('piyano', 'piano'), r'piano|rhodes'),
-    ('string', ('yaylı', 'yayli', 'strings', 'string'), r'string\w*|violin|viola|cello|bowed'),
+    ('string', ('yaylı', 'yayli', 'strings', 'string'), r'(?<![-\w])string\w*|violin|viola|cello|bowed'),
     ('violin', ('keman', 'violin'), r'violin'),
     ('cello', ('çello', 'cello'), r'cello'),
     ('saxophone', ('saksafon', 'saxophone', 'sax'), r'saxophone|\bsax\b'),
@@ -130,6 +130,12 @@ FAMILIES = (
     ('baglama', ('bağlama', 'baglama', 'saz'), r'bağlama|baglama|\bsaz\b|cura'),
     ('kemenche', ('kemençe', 'kemence'), r'kemenche'),
     ('zurna', ('zurna',), r'zurna'),
+    ('qanun', ('kanun', 'qanun'), r'qanun|kanun'),
+    ('tanbur', ('tanbur',), r'tanbur'),
+    ('mandolin', ('mandolin',), r'mandolin'),
+    ('ukulele', ('ukulele', 'ukulel'), r'ukulele'),
+    ('banjo', ('banjo',), r'banjo'),
+    ('darbuka', ('darbuka',), r'darbuka'),
 )
 _FAMILY_PATTERN = {key: re.compile(pattern, re.I) for key, _aliases, pattern in FAMILIES}
 _ALIAS_ORDER = sorted(((alias, key) for key, aliases, _p in FAMILIES for alias in aliases),
@@ -212,6 +218,131 @@ def scrub_excluded(text, keys, separator=';'):
         if part and not is_blocked(part, keys):
             kept.append(part)
     return (separator + ' ').join(kept)
+
+
+# Instruments a person can pick in the interface: group, then (family key, Turkish label, prompt name).
+INSTRUMENT_CATALOG = (
+    ('Teller', (
+        ('guitar', 'Gitar', 'warm acoustic guitar'),
+        ('bass guitar', 'Bas gitar', 'warm electric bass'),
+        ('double bass', 'Kontrbas', 'upright bass'),
+        ('mandolin', 'Mandolin', 'mandolin'),
+        ('ukulele', 'Ukulele', 'ukulele'),
+        ('banjo', 'Banjo', 'banjo'),
+        ('harp', 'Arp', 'harp'),
+    )),
+    ('Klavye ve elektronik', (
+        ('piano', 'Piyano', 'expressive acoustic piano'),
+        ('organ', 'Org', 'Hammond organ'),
+        ('synth', 'Synth', 'warm analog synthesizer pads'),
+        ('accordion', 'Akordeon', 'accordion'),
+    )),
+    ('Yaylılar', (
+        ('string', 'Yaylı grubu', 'chamber string ensemble'),
+        ('violin', 'Keman', 'expressive solo violin'),
+        ('cello', 'Çello', 'warm cello'),
+    )),
+    ('Nefesliler', (
+        ('saxophone', 'Saksafon', 'smooth saxophone'),
+        ('trumpet', 'Trompet', 'muted trumpet'),
+        ('brass', 'Bakır nefesliler', 'brass section'),
+        ('flute', 'Flüt', 'airy flute'),
+        ('clarinet', 'Klarnet', 'clarinet'),
+    )),
+    ('Ritim', (
+        ('drum', 'Davul seti', 'acoustic drum kit'),
+        ('percussion', 'Perküsyon', 'hand percussion'),
+        ('darbuka', 'Darbuka', 'darbuka'),
+    )),
+    ('Anadolu ve Doğu', (
+        ('baglama', 'Bağlama', 'bağlama'),
+        ('oud', 'Ud', 'oud'),
+        ('qanun', 'Kanun', 'qanun'),
+        ('ney', 'Ney', 'ney'),
+        ('kemenche', 'Kemençe', 'Black Sea kemenche'),
+        ('zurna', 'Zurna', 'zurna'),
+        ('tanbur', 'Tanbur', 'tanbur'),
+    )),
+)
+_CATALOG = {key: (label, prompt) for _group, items in INSTRUMENT_CATALOG for key, label, prompt in items}
+# Families that are not pickable on their own but must leave with everything else in "only these" mode.
+_ONLY_EXTRA = ('bass',)
+
+
+def instrument_catalog_public():
+    return [{'id': group.casefold().replace(' ', '-'), 'label': group,
+             'items': [{'id': key, 'label': label} for key, label, _prompt in items]}
+            for group, items in INSTRUMENT_CATALOG]
+
+
+def _choice_keys(value):
+    if isinstance(value, str):
+        value = value.split(',')
+    if not isinstance(value, (list, tuple)):
+        return []
+    keys = []
+    for item in value:
+        key = str(item).strip()
+        if key in _CATALOG and key not in keys:
+            keys.append(key)
+    return keys
+
+
+def parse_instrument_choice(data):
+    """(use, avoid, only) as validated family keys; a family can not be both used and avoided."""
+    use = _choice_keys(data.get('instruments_use', []))
+    avoid = _choice_keys(data.get('instruments_avoid', []))
+    use = [key for key in use if key not in avoid]
+    return use, avoid, bool(data.get('instruments_only')) and bool(use)
+
+
+def _blocking_family(text, keys):
+    return next((key for key in keys if key in _FAMILY_PATTERN and _FAMILY_PATTERN[key].search(text)), None)
+
+
+def excluded_for_choice(brief, use, avoid, only):
+    """Families to keep out: the brief's own exclusions, the picked "olmasın" ones and,
+    in "only these" mode, everything the person did not pick."""
+    blocked = list(forbidden_instruments(brief))
+    for key in avoid:
+        if key not in blocked:
+            blocked.append(key)
+    if only:
+        picked = [_CATALOG[key][1] for key in use]
+        for key in list(_CATALOG) + list(_ONLY_EXTRA):
+            if key in use or key in blocked:
+                continue
+            if _blocking_family(' '.join(picked), (key,)):
+                continue  # its words also name a picked instrument ("string" covers "violin")
+            blocked.append(key)
+    if 'bass' in blocked and ('bass guitar' in blocked or 'double bass' in blocked) and not only:
+        blocked = [key for key in blocked if key != 'bass']
+    return blocked
+
+
+def apply_instrument_choice(base, use, only, excluded, keep=''):
+    """Put the picked instruments first. `base` is the genre's own list, `keep` what the brief named.
+    Returns (instrument list, notes for the person)."""
+    notes = []
+    base_items = [item.strip() for item in str(base).split(',') if item.strip()]
+    keep_items = [item.strip() for item in str(keep).split(',') if item.strip()]
+    chosen = []
+    for key in use:
+        label, prompt = _CATALOG[key]
+        item = next((candidate for candidate in base_items
+                     if _FAMILY_PATTERN[key].search(candidate) and not is_blocked(candidate, excluded)), prompt)
+        clash = _blocking_family(item, [k for k in excluded if k != key])
+        if clash:
+            notes.append(f'{label}, {_CATALOG[clash][0] if clash in _CATALOG else clash} kısıtıyla çeliştiği için eklenmedi.')
+            continue
+        if item.casefold() not in {c.casefold() for c in chosen}:
+            chosen.append(item)
+    if only and chosen:
+        items = chosen + [item for item in keep_items if item.casefold() not in {c.casefold() for c in chosen}]
+    else:
+        seen = {c.casefold() for c in chosen}
+        items = chosen + [item for item in base_items if item.casefold() not in seen and not is_blocked(item, excluded)]
+    return ', '.join(items), notes
 
 
 def mood_direction(brief):

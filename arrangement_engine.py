@@ -279,7 +279,7 @@ def _without_excluded(items, excluded):
 
 
 def build_creative_plan(genre: str, instruments: str, mood: str, rhythm: str, bpm: int,
-                        lyrics: str = "", source_bpm: int | None = None, excluded=()) -> dict:
+                        lyrics: str = "", source_bpm: int | None = None, excluded=(), only_selected: bool = False) -> dict:
     meter_note = _meter_note(rhythm)
     compatible, surprise = _palette(genre)
     context = f"{genre}|{mood}|{lyrics}|{rhythm}|{bpm}"
@@ -335,6 +335,12 @@ def build_creative_plan(genre: str, instruments: str, mood: str, rhythm: str, bp
         },
     ]
     arrangements = tailor_arrangements(genre, instruments, lyrics, arrangements)
+    if only_selected:
+        # Seçilen enstrümanların dışında sürpriz bir ses önerilmez.
+        for item in arrangements:
+            item["arrangement"] = (item["arrangement"]
+                                   .replace("an exposed unexpected timbre", "an exposed solo of the lead instrument")
+                                   .replace("the surprise instrument as counter melody", "a solo instrument carrying the counter melody"))
     compatible_items = _personalized_items(compatible, DEFAULT_PALETTE[0], instruments, context + "|compatible", profile)
     surprise_items = _personalized_items(surprise, DEFAULT_PALETTE[1], instruments, context + "|surprise", profile)
     if excluded:
@@ -343,10 +349,13 @@ def build_creative_plan(genre: str, instruments: str, mood: str, rhythm: str, bp
             item["song_traffic"] = " > ".join(step for step in re.split(r"\s*>\s*", item["song_traffic"]) if not is_blocked(step, excluded))
         compatible_items = _without_excluded(_personalized_items(compatible, DEFAULT_PALETTE[0], instruments, context + "|compatible", profile, 12), excluded)[:3]
         surprise_items = _without_excluded(_personalized_items(surprise, DEFAULT_PALETTE[1], instruments, context + "|surprise", profile, 12), excluded)[:3]
+    if only_selected:
+        compatible_items, surprise_items = [], []
     return {
         "arrangements": arrangements,
         "compatible": compatible_items,
         "surprise": surprise_items,
+        "only_selected": only_selected,
         "tempo_meter": _tempo_meter_suggestions(genre, mood, lyrics, rhythm, bpm, source_bpm),
         "context": f"{genre}; {mood}; {bpm} BPM; {rhythm}",
     }

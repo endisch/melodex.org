@@ -21,6 +21,7 @@ from werkzeug.exceptions import HTTPException
 
 from audio_engine import SAMPLE_RATE, analyze, make_drums, read_audio, render_reference, resample_audio
 from desktop import MAX_AUDIO_SECONDS, MAX_FILE_BYTES, ReferenceAPI
+from music_direction import instrument_catalog_public
 
 ROOT = Path(__file__).resolve().parent
 HOSTED = os.environ.get('MELODEX_HOSTED') == '1' or bool(os.environ.get('RAILWAY_ENVIRONMENT_ID'))
@@ -252,6 +253,7 @@ def api_action(action):
             return jsonify(ok=True, presets=api.presets, hosted=HOSTED,
                            genres=json.loads((ROOT/'ui/genres.json').read_text(encoding='utf-8')),
                            genre_groups=json.loads((ROOT/'ui/genre-catalogue.json').read_text(encoding='utf-8')),
+                           instrument_groups=instrument_catalog_public(),
                            max_file_bytes=MAX_FILE_BYTES, max_audio_seconds=MAX_AUDIO_SECONDS)
         if action == 'clear_audio':
             result = api.clear_audio()

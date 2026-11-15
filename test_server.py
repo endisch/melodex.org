@@ -52,7 +52,8 @@ class MelodexIntegrationTests(unittest.TestCase):
         html = self.client.get('/').get_data(as_text=True)
         for hook in ('data-design="Stüdyo"', 'mx-theme-picker', 'data-motion-toggle', 'data-generate', 'data-results',
                      'data-brief', 'data-tempo', 'data-vocal', 'data-rhythm', 'data-other-genre', 'data-fusion',
-                     'data-genres', 'data-audio-canvas', 'mx-studio-v2', 'data-rail="3"', 'data-step="3"'):
+                     'data-genres', 'data-audio-canvas', 'mx-studio-v2', 'data-rail="3"', 'data-step="3"',
+                     'data-instrument-groups', 'data-instrument-mode="avoid"', 'data-instruments-only', 'data-summary-instruments'):
             self.assertIn(hook, html)
         for theme in ('Stüdyo', 'Akış', 'İmza'):
             self.assertIn('<option value="%s">' % theme, html)
@@ -71,6 +72,9 @@ class MelodexIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(len(bootstrap.json['presets']), 36)
         self.assertEqual(len(bootstrap.json['genres']), 70)
         self.assertIn('HttpOnly', bootstrap.headers['Set-Cookie'])
+        groups = bootstrap.json['instrument_groups']
+        self.assertEqual([group['label'] for group in groups][:2], ['Teller', 'Klavye ve elektronik'])
+        self.assertGreaterEqual(sum(len(group['items']) for group in groups), 25)
         plan = self.client.post('/api/creative_options', json=self.payload())
         self.assertEqual(len(plan.json['plan']['arrangements']), 3)
         picked = plan.json['plan']['arrangements'][1]

@@ -4,7 +4,8 @@ from __future__ import annotations
 import re
 
 from prompts import suggest_gear, texture_family
-from music_direction import select_profile, forbidden_instruments, mood_direction, filter_instruments
+from music_direction import (select_profile, forbidden_instruments, mood_direction, filter_instruments,
+                             excluded_for_choice, apply_instrument_choice)
 
 
 PROFILES = (
@@ -317,11 +318,13 @@ def extract_instruments(text: str) -> str:
     return ", ".join(ordered)
 
 
-def expand_brief(brief: str, rhythm: str, bpm: int, genre_hint: str = "", has_lyrics: bool = False) -> dict[str, str]:
+def expand_brief(brief: str, rhythm: str, bpm: int, genre_hint: str = "", has_lyrics: bool = False,
+                 use=(), avoid=(), only: bool = False) -> dict[str, str]:
     text = " ".join(str(brief).strip().split())
     lower = text.casefold()
     result = select_profile(text, rhythm, PROFILES, genre_hint)
-    blocked = forbidden_instruments(text)
+    chosen = bool(use or avoid)
+    blocked = excluded_for_choice(text, list(use), list(avoid), only) if chosen else forbidden_instruments(text)
     requested_instruments = filter_instruments(extract_instruments(lower), blocked)
     if requested_instruments:
         result["instruments"] = requested_instruments
@@ -329,6 +332,15 @@ def expand_brief(brief: str, rhythm: str, bpm: int, genre_hint: str = "", has_ly
         result["instruments"] = filter_instruments(result["instruments"], blocked)
         if not result["instruments"]:
             result["instruments"] = "warm synthesizer chords" if "piano" in blocked else "piano"
+    result["instrument_notes"] = []
+    if chosen:
+        base = requested_instruments or result["instruments"]
+        listed, notes = apply_instrument_choice(base, list(use), only, blocked, keep=requested_instruments)
+        result["instrument_notes"] = notes
+        if listed:
+            result["instruments"] = listed
+        elif only:
+            result["instruments"] = "warm natural acoustic ensemble"
     result["excluded"] = blocked
     mood = mood_direction(text)
 

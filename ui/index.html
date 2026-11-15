@@ -64,6 +64,18 @@
             <div class="mx-field-title"><span>Bir tarz seç</span><span class="mx-small">Bir başlangıç seç veya aşağıdan ara</span></div>
             <div class="mx-chips" data-genres role="group" aria-label="Müzik tarzı"><button class="mx-chip" type="button" aria-pressed="true">Fikre göre</button><button class="mx-chip" type="button" aria-pressed="false">Türkçe pop</button><button class="mx-chip" type="button" aria-pressed="false">Arabesk</button><button class="mx-chip" type="button" aria-pressed="false">Akustik</button><button class="mx-chip" type="button" aria-pressed="false">Soft rock</button><button class="mx-chip" type="button" aria-pressed="false">Anadolu rock</button><button class="mx-chip" type="button" aria-pressed="false">Türkü</button><button class="mx-chip" type="button" aria-pressed="false">Jazz</button><button class="mx-chip" type="button" aria-pressed="false">Hip-hop</button><button class="mx-chip" type="button" aria-pressed="false">Elektronik</button><button class="mx-chip" type="button" aria-pressed="false">Metal</button><button class="mx-chip" type="button" aria-pressed="false">Klasik / Neoklasik</button><button class="mx-chip" type="button" aria-pressed="false">Sinematik</button><button class="mx-chip" type="button" aria-pressed="false">Ambient</button><button class="mx-chip" type="button" aria-pressed="false">R&amp;B</button><button class="mx-chip" type="button" aria-pressed="false">Latin pop</button></div>
 
+            <section class="mx-instruments" data-instruments aria-labelledby="studio-instruments-title">
+              <div class="mx-field-title"><span id="studio-instruments-title">Enstrümanlar</span><button type="button" class="mx-quiet" data-instruments-clear hidden>Seçimi temizle</button></div>
+              <p class="mx-input-help mx-instruments-help">İstersen kullanılacak ve istemediğin enstrümanları kendin seç. Hiçbirini seçmezsen senin için biz öneririz.</p>
+              <div class="mx-segment" role="group" aria-label="Seçim türü">
+                <button type="button" aria-pressed="true" data-instrument-mode="use"><i data-lucide="check" aria-hidden="true"></i> Kullanılsın</button>
+                <button type="button" aria-pressed="false" data-instrument-mode="avoid"><i data-lucide="ban" aria-hidden="true"></i> Olmasın</button>
+              </div>
+              <div class="mx-instrument-groups" data-instrument-groups></div>
+              <label class="mx-check"><input type="checkbox" data-instruments-only disabled> <span>Yalnızca seçtiklerimi kullan</span></label>
+              <p class="mx-small mx-instruments-note" data-instruments-note aria-live="polite">Bir enstrümana dokunarak seçersin; yeniden dokunursan seçim kalkar.</p>
+            </section>
+
             <details class="mx-advanced"><summary><span>Tempo ve vokali kendim seçeyim</span><span class="mx-small">İsteğe bağlı</span></summary>
               <div class="mx-field-title"><label for="studio-tempo">Tempo</label><span><output data-tempo-value>96</output> BPM</span></div><input type="range" id="studio-tempo" min="50" max="180" value="96" data-tempo>
               <div class="mx-field-title"><label for="studio-vocal">Vokal</label></div><select id="studio-vocal" data-vocal><option value="" selected>Fikre göre seç</option><option>Kadın vokal</option><option>Erkek vokal</option><option>Enstrümantal</option></select>
@@ -91,6 +103,7 @@
               <div class="mx-summary-line"><span>Tarz</span><b data-summary-genre>Türkçe pop</b></div>
               <div class="mx-summary-line"><span>Tempo</span><b><span data-summary-tempo>96</span> BPM</b></div>
               <div class="mx-summary-line"><span>Vokal</span><b data-summary-vocal>Kadın vokal</b></div>
+              <div class="mx-summary-line"><span>Enstrüman</span><b data-summary-instruments>Öneriye göre</b></div>
               <p class="mx-summary-note">Bunlar başlangıç ayarları. Aranjmanı seçtikten sonra ayrıntıları düzenleyebilirsin.</p>
             </section>
           </aside>

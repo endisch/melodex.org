@@ -473,7 +473,8 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
                   gear: str = "", arrangement: str = "", line_cues: bool = True,
                   has_audio: bool = True, mix_chain: str = "", creativity: str = "Dengeli",
                   rhythm_reference: bool = False, song_traffic: str = "",
-                  meter_override: str = "", brief: str = "", include_gear: bool = False) -> dict:
+                  meter_override: str = "", brief: str = "", include_gear: bool = False,
+                  excluded=None, only_selected: bool = False) -> dict:
     genre, instruments, mood, vocals, production, extra = (
         studio_safe(value) for value in (genre, instruments, mood, vocals, production, extra)
     )
@@ -481,7 +482,7 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
         studio_safe(value) for value in (vocal_character, vocal_delivery, arrangement, mix_chain, song_traffic)
     )
     gear = "\n".join(studio_safe(line) for line in gear.splitlines() if studio_safe(line))
-    excluded = forbidden_instruments(brief)
+    excluded = list(dict.fromkeys([*forbidden_instruments(brief), *(excluded or ())]))
     if excluded:
         instruments = filter_instruments(instruments, excluded)
         production, extra, mix_chain = (scrub_excluded(value, excluded, ",") for value in (production, extra, mix_chain))
@@ -498,7 +499,9 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
     if excluded and is_blocked(rhythm_prompt, excluded):
         # Ritim etiketi yasaklanan bir enstrümanı anıyorsa (ör. davulsuz isteğinde "brushes and soft kick") etiketi sadeleştir.
         trimmed = re.split(r"\s+with\s+", rhythm_prompt)[0]
-        rhythm_prompt = trimmed if not is_blocked(trimmed, excluded) else "gentle steady pulse carried by plucked and strummed instruments"
+        rhythm_prompt = trimmed if not is_blocked(trimmed, excluded) else (
+            "gentle steady pulse carried by the selected instruments" if only_selected
+            else "gentle steady pulse carried by plucked and strummed instruments")
         if is_blocked(rhythm_prompt, excluded):
             rhythm_prompt = "gentle steady pulse carried by the remaining instruments"
     instrumental = any(term in vocals.casefold() for term in ('instrumental', 'no vocals', 'no lead vocal'))

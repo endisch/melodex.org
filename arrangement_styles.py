@@ -2,6 +2,8 @@
 from __future__ import annotations
 import re
 
+from music_direction import is_blocked
+
 
 def tailor_arrangements(genre, instruments, lyrics, arrangements):
     lower = genre.casefold()
@@ -69,7 +71,10 @@ def tailor_arrangements(genre, instruments, lyrics, arrangements):
     if kind in templates:
         for item, values in zip(arrangements, templates[kind]):
             item['title'], item['description'], item['arrangement'], item['song_traffic'] = values
-    leading = [item.strip() for item in instruments.split(',') if item.strip()][:2]
+    listed = [item.strip() for item in instruments.split(',') if item.strip()]
+    # The lead motif belongs to a melodic instrument, not to the drum kit or the bass.
+    melodic = [item for item in listed if not is_blocked(item, ('drum', 'percussion', 'darbuka', 'bass', 'bass guitar', 'double bass'))]
+    leading = (melodic or listed)[:2]
     if leading:
         for item in arrangements:
             item['arrangement'] = 'Use ' + leading[0] + ' as a recognizable lead motif; ' + item['arrangement']
