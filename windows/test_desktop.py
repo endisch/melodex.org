@@ -59,19 +59,19 @@ class DesktopSafetyTests(unittest.TestCase):
             return stream
         with tempfile.TemporaryDirectory() as folder:
             progress = []
-            with patch('updater.urllib.request.urlopen', side_effect=[response(manifest, 'https://www.thendisch.com/updates/windows.json'), response(installer, payload['url'])]):
+            with patch('updater.urllib.request.urlopen', side_effect=[response(manifest, 'https://www.melodex.org/updates/windows.json'), response(installer, payload['url'])]):
                 target, info = check_and_stage('1.0.2', public, folder, on_progress=progress.append)
             self.assertTrue(verified_file(target, info))
             self.assertEqual(progress[0]['received'], 0)
             self.assertEqual(progress[-1]['received'], len(installer))
-            with patch('updater.urllib.request.urlopen', return_value=response(manifest, 'https://www.thendisch.com/updates/windows.json')) as request:
+            with patch('updater.urllib.request.urlopen', return_value=response(manifest, 'https://www.melodex.org/updates/windows.json')) as request:
                 cached, _ = check_and_stage('1.0.2', public, folder)
                 self.assertEqual(cached, target)
                 self.assertEqual(request.call_count, 1)
-            with patch('updater.urllib.request.urlopen', return_value=response(manifest, 'https://www.thendisch.com/updates/windows.json')):
+            with patch('updater.urllib.request.urlopen', return_value=response(manifest, 'https://www.melodex.org/updates/windows.json')):
                 self.assertIsNone(check_and_stage('1.0.3', public, folder))
         with tempfile.TemporaryDirectory() as folder:
-            with patch('updater.urllib.request.urlopen', side_effect=[response(manifest, 'https://www.thendisch.com/updates/windows.json'), response(b'bad', payload['url'])]):
+            with patch('updater.urllib.request.urlopen', side_effect=[response(manifest, 'https://www.melodex.org/updates/windows.json'), response(b'bad', payload['url'])]):
                 with self.assertRaises(ValueError):
                     check_and_stage('1.0.2', public, folder)
             self.assertEqual(list(Path(folder).iterdir()), [])

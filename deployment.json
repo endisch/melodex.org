@@ -3,7 +3,11 @@
   "repository": "endisch/melodex",
   "railway_project_id": "1c95979e-0add-4c26-955c-c008aee784af",
   "railway_environment_id": "ed2d1ee8-1ee0-45fc-aea7-2cbd9ef618d8",
-  "target_domain": "www.thendisch.com",
+  "target_domain": "www.melodex.org",
   "protected_domain": "www.maisstudio.net",
-  "railway_service_id": "b9d80f97-8c40-4cf7-9562-f512a9409aab"
+  "railway_service_id": "b9d80f97-8c40-4cf7-9562-f512a9409aab",
+  "live_url": "https://www.melodex.org",
+  "update_feed": "https://www.melodex.org/updates/windows.json",
+  "download_url": "https://www.melodex.org/download/windows",
+  "design": "MAİS 2.0 (Stüdyo, Akış, İmza)"
 }

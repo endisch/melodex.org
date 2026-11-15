@@ -162,13 +162,13 @@ def download_windows():
 
 @app.get('/api/health')
 def health():
-    return jsonify(ok=True, application='melodex', version='1.0.0')
+    return jsonify(ok=True, application='melodex', version='2.0.0')
 
 
 @app.get('/')
 def index():
-    if request.host.split(':')[0].lower() == 'thendisch.com':
-        return redirect('https://www.thendisch.com/', 308)
+    if request.host.split(':')[0].lower() == 'melodex.org':
+        return redirect('https://www.melodex.org/', 308)
     return send_from_directory(ROOT / 'ui', 'index.html')
 
 

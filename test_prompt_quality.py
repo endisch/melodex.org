@@ -112,6 +112,84 @@ class PromptQualityTests(unittest.TestCase):
             self.assertNotRegex(result['style'], r'\b(?:with|to|a|an|the|and)\s*,')
             self.assertNotIn('…', result['style'])
 
+    def test_turkish_and_english_exclusions_are_understood(self):
+        from music_direction import forbidden_instruments as blocked
+        self.assertEqual(blocked('davulsuz bir caz parçası'), ['drum'])
+        self.assertEqual(blocked('piyanosuz sakin şarkı'), ['piano'])
+        self.assertEqual(blocked('perküsyonsuz bir şarkı'), ['percussion'])
+        self.assertEqual(blocked('saksafon olmasın'), ['saxophone'])
+        self.assertEqual(blocked('keman olmadan'), ['violin'])
+        self.assertEqual(blocked('no drums please'), ['drum'])
+        self.assertEqual(blocked('bas gitar olmasın'), ['bass guitar'])
+        # An exclusion must not spread to instruments that were asked for.
+        self.assertEqual(blocked('Piyano ve kontrbas, davul olmasın'), ['drum'])
+        self.assertEqual(blocked('Piyano ve kontrbas olsun davul olmasın'), ['drum'])
+        self.assertEqual(blocked('Akustik gitar ve piyano istiyorum'), [])
+
+    def test_excluded_instruments_stay_out_of_every_output(self):
+        data = self.request(genre='contemporary jazz', lyrics='[Verse]\nGece\n\n[Chorus]\nSabah',
+                            brief='Davulsuz sakin bir caz parçası, piyano ve kontrbas', auto_tempo=True, auto_rhythm=True)
+        plan = self.api.creative_options(data)['plan']
+        for item in plan['arrangements']:
+            self.assertNotRegex(item['arrangement'] + ' ' + item['song_traffic'], r'(?i)drum')
+        for item in plan['compatible'] + plan['surprise']:
+            self.assertNotRegex(item['name'], r'(?i)drum')
+        result = self.api.generate({**data, 'arrangement_plan': plan['arrangements'][0]['arrangement'],
+                                    'song_traffic': plan['arrangements'][0]['song_traffic']})
+        self.assertTrue(result['ok'], result)
+        self.assertNotRegex(result['style'] + '\n' + result['lyrics'], r'(?i)drum')
+        self.assertIn('upright bass', result['resolved']['instruments'])
+
+    def test_a_drumless_request_also_cleans_the_rhythm_tag(self):
+        data = self.request(genre='acoustic music, organic unplugged arrangement', lyrics='',
+                            brief='Davulsuz olsun, akustik gitar ve piyano öne çıksın', rhythm='Acoustic Pop / 4-4',
+                            auto_tempo=True, auto_rhythm=False)
+        result = self.api.generate(data)
+        self.assertTrue(result['ok'], result)
+        self.assertNotRegex(result['style'], r'(?i)kick|brush|drum|snare')
+        self.assertIn('acoustic-pop groove', result['style'])
+
+    def test_a_named_instrument_that_was_refused_falls_back_to_the_genre_profile(self):
+        jazz = expand_brief('Davul olmasın, sakin bir caz parçası', 'Pop / 4-4', 88, genre_hint='contemporary jazz')
+        self.assertNotIn('drum', jazz['instruments'])
+        self.assertIn('upright bass', jazz['instruments'])
+
+    def test_kontrbas_and_synth_bass_are_recognised(self):
+        self.assertEqual(extract_instruments('piyano ve kontrbas'), 'piano, upright bass')
+        self.assertEqual(extract_instruments('elektro gitar, synth bas'), 'electric guitar, synth bass')
+
+    def test_voice_words_match_whole_words_and_mixed_voices_make_a_duet(self):
+        self.assertEqual(expand_brief('malevolent dark track', 'Pop / 4-4', 96)['vocals'], 'warm expressive lead vocal')
+        self.assertEqual(expand_brief('altogether calm song', 'Pop / 4-4', 96)['vocals'], 'warm expressive lead vocal')
+        self.assertEqual(expand_brief('kadın ve erkek vokal', 'Pop / 4-4', 96)['vocals'], 'contrasting male and female duet vocals')
+        self.assertEqual(expand_brief('Erkek vokal ile sakin', 'Pop / 4-4', 96)['vocals'], 'expressive male lead vocal')
+
+    def test_film_music_is_cinematic_not_generic_orchestra(self):
+        self.assertEqual(expand_brief('Orkestral sinematik film müziği', 'Pop / 4-4', 90)['genre'], 'cinematic soundtrack')
+
+    def test_section_wording_follows_the_genre(self):
+        lyrics = '[Verse]\nGecede bir ışık var\n\n[Chorus]\nYine de bir umut var'
+        outputs = {}
+        for genre in ('trap', 'ambient soundscape', 'heavy metal', 'contemporary jazz'):
+            result = self.api.generate(self.request(brief='Bir şarkı', genre=genre, lyrics=lyrics, auto_tempo=True, auto_rhythm=True))
+            self.assertTrue(result['ok'], result)
+            self.assertNotRegex(result['style'] + result['lyrics'], r'(?i)dry studio|headroom')
+            outputs[genre] = result['lyrics']
+        self.assertNotIn('pick transients', outputs['trap'])
+        self.assertIn('long tails', outputs['ambient soundscape'])
+        self.assertIn('anthemic', outputs['heavy metal'])
+        self.assertEqual(len({text for text in outputs.values()}), 4)
+
+    def test_rock_folk_and_arabesk_get_their_own_song_forms(self):
+        titles = {}
+        for genre in ('modern hard rock', 'Anatolian folk, contemporary Turkish folk', 'Turkish arabesque, dramatic orchestral pop'):
+            plan = self.api.creative_options(self.request(genre=genre, brief='Bir şarkı', auto_rhythm=True))['plan']
+            titles[genre] = [item['title'] for item in plan['arrangements']]
+        self.assertIn('Riff ve nakarat', titles['modern hard rock'])
+        self.assertIn('Saz önde', titles['Anatolian folk, contemporary Turkish folk'])
+        self.assertIn('Dramatik giriş', titles['Turkish arabesque, dramatic orchestral pop'])
+        self.assertNotIn('Kanca odaklı', sum(titles.values(), []))
+
 
 if __name__ == '__main__':
     unittest.main()

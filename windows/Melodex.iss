@@ -7,11 +7,11 @@
 [Setup]
 AppId={{A1502D25-15A7-4E72-A4B9-91E497F7E856}
 AppName=Melodex
-AppVersion=1.1.0
-AppVerName=Melodex 1.1.0
+AppVersion=2.0.0
+AppVerName=Melodex 2.0.0
 AppPublisher=Melodex
-AppPublisherURL=https://www.thendisch.com
-AppSupportURL=https://www.thendisch.com
+AppPublisherURL=https://www.melodex.org
+AppSupportURL=https://www.melodex.org
 DefaultDirName={localappdata}\Programs\Melodex
 DefaultGroupName=Melodex
 DisableProgramGroupPage=yes
@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir={#ReleaseDir}
-OutputBaseFilename=Melodex-Setup-1.1.0-x64
+OutputBaseFilename=Melodex-Setup-2.0.0-x64
 SetupIconFile=assets\melodex.ico
 UninstallDisplayIcon={app}\Melodex.exe
 WizardStyle=modern dark includetitlebar
@@ -28,8 +28,8 @@ WizardSizePercent=125,120
 WizardImageFile=assets\setup-side.png
 WizardSmallImageFile=assets\setup-small.png
 WizardImageStretch=yes
-WizardImageBackColor=$002B171B
-WizardBackColor=$00311B20
+WizardImageBackColor=$000E0B09
+WizardBackColor=$00140F0D
 DisableWelcomePage=no
 DisableReadyPage=yes
 DisableDirPage=auto
@@ -42,7 +42,7 @@ Uninstallable=yes
 CloseApplications=yes
 RestartApplications=no
 SetupMutex=MelodexSetup1
-VersionInfoVersion=1.1.0.0
+VersionInfoVersion=2.0.0.0
 VersionInfoProductName=Melodex
 [Languages]
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from sliders import recommend_sliders, recommend_slider_plan
+from music_direction import forbidden_instruments, filter_instruments, scrub_excluded, is_blocked
 
 STYLE_LIMIT = 1000
 LYRICS_LIMIT = 5000
@@ -285,29 +286,111 @@ def _stanza_signature(lines: list[str]) -> str:
     return re.sub(r"[^\wçğıöşü]+", " ", words.casefold()).strip()
 
 
+# Section wording follows the kind of music, so a trap beat or an ambient piece is not
+# described with the same "dry studio" language as an acoustic ballad.
+TEXTURE_FAMILIES = (
+    ("ambient", ("ambient", "soundscape", "drone")),
+    ("rap", ("hip-hop", "hip hop", "rap", "trap", "boom bap")),
+    ("electronic", ("house", "techno", "trance", "electronic", "electronica", "synthwave", "garage",
+                    "drum and bass", "dubstep", "bass music", "lo-fi", "amapiano", "edm")),
+    ("rock", ("metal", "hard rock", "rock", "punk", "grunge")),
+    ("orchestral", ("cinematic", "soundtrack", "neoclassical", "classical", "orchestral", "chamber", "film score")),
+    ("arabesk", ("arabesk", "arabesque", "fantezi")),
+    ("folk", ("anatolian", "turkish folk", "türkü", "halay", "karadeniz", "black sea", "horon", "roman",
+              "karsilama", "klasik türk", "turkish classical", "folk", "country", "bluegrass")),
+    ("acoustic", ("acoustic", "akustik", "jazz", "blues", "bossa", "singer-songwriter", "unplugged")),
+)
+
+TEXTURE_TAILS = {
+    "band": dict(intro="clean studio image, motif established with controlled dynamics",
+                 verse="close vocal presence, natural breath detail",
+                 chorus="hook doubled with controlled saturation",
+                 keep="preserve natural breath and transient detail"),
+    "acoustic": dict(intro="natural room image, motif established with unhurried dynamics",
+                     verse="natural breath and instrument transients remain audible",
+                     chorus="fuller ensemble with warm natural saturation",
+                     keep="preserve natural breath and transient detail"),
+    "folk": dict(intro="natural acoustic recording, modal motif stated plainly",
+                 verse="woody transients, ornamented phrasing, restrained percussion",
+                 chorus="ensemble answers the melody with clear rhythmic accents",
+                 keep="keep ornaments clear and the pulse steady"),
+    "arabesk": dict(intro="dramatic string-led introduction, modal motif stated with feeling",
+                    verse="intimate vocal over sparse accompaniment",
+                    chorus="lush strings swell around the vocal, controlled dramatic crescendo",
+                    keep="keep ornamented phrasing and a warm vocal presence"),
+    "rap": dict(intro="tight dry pocket, motif established with room for the flow",
+                verse="dry forward vocal flow, crisp consonants, clear low end",
+                chorus="hook widened with layered doubles and a firm low end",
+                keep="keep the flow intelligible and the low end controlled"),
+    "electronic": dict(intro="filtered motif introduction, controlled low end",
+                       verse="restrained groove, centered vocal, tight sub bass",
+                       chorus="wide synth layers, firm low end, driving pulse",
+                       keep="keep the groove steady and the low end controlled"),
+    "ambient": dict(intro="spacious evolving texture, motif introduced softly with long tails",
+                    verse="slow textural movement, sparse phrasing, long spatial tails",
+                    chorus="denser layers and wider space, a slow swell rather than a drop",
+                    keep="let the texture evolve without abrupt changes"),
+    "rock": dict(intro="tight band image, main riff established",
+                 verse="restrained guitars, vocal forward, drums locked to the bass",
+                 chorus="wide layered guitars, powerful drums, anthemic vocal",
+                 keep="keep the band tight and the vocal forward"),
+    "orchestral": dict(intro="natural hall depth, theme stated softly",
+                       verse="chamber-scale texture, expressive phrasing",
+                       chorus="full ensemble swell with wide natural dynamics",
+                       keep="keep dynamics natural and phrasing expressive"),
+}
+
+
+def texture_family(genre: str = "", instruments: str = "", production: str = "") -> str:
+    """Pick the wording family from the genre first, then the instruments and production notes."""
+    for text in (genre, instruments, production):
+        lower = clean(str(text)).casefold()
+        if not lower:
+            continue
+        for family, needles in TEXTURE_FAMILIES:
+            if any(re.search(r"(?<!\w)" + re.escape(needle) + r"(?!\w)", lower) for needle in needles):
+                return family
+    return "band"
+
+
 def _section_detail(kind: str, vocal_character: str, vocal_delivery: str,
                     instrument_cues: list[str], rhythm: str, bpm: int,
-                    mood: str, arrangement: str, section_index: int) -> str:
+                    mood: str, arrangement: str, section_index: int, family: str = "band") -> str:
+    tails = TEXTURE_TAILS.get(family, TEXTURE_TAILS["band"])
     primary = instrument_cues[0] if instrument_cues else "sparse close-miked accompaniment"
-    secondary = instrument_cues[1] if len(instrument_cues) > 1 else "restrained acoustic rhythm section"
+    secondary = instrument_cues[1] if len(instrument_cues) > 1 else "restrained rhythm section"
     vocal = ", ".join(x for x in (clean(vocal_character), clean(vocal_delivery)) if x)
     pulse = f"{clean(rhythm)} at {bpm} BPM" if bpm else clean(rhythm)
     if kind == "intro":
-        return f"{pulse}; {primary}; {secondary}; intimate dry studio image, motif established with strict headroom"
+        return f"{pulse}; {primary}; {secondary}; {tails['intro']}"
     if kind == "verse":
-        return (f"Restrained verse; {pulse}; restrained {clean(mood)} texture; {vocal}; "
-                f"{primary}; close-mic breath and pick transients remain audible")
+        return (f"Restrained dynamics; {pulse}; {clean(mood)}; {vocal}; "
+                f"{primary}; {tails['verse']}")
     if kind == "pre":
         return (f"Gradual crescendo; tighter subdivision and rising register; {secondary} enters gradually; "
                 f"elastic vocal timing, consonants forward, short fill into chorus")
     if kind == "chorus":
         return (f"Dynamic burst; full-spectrum arrangement and wider stereo field; {primary}; {secondary}; "
-                f"strong downbeats, clear expressive lead phrasing, hook doubled with controlled saturation")
+                f"strong downbeats, clear expressive lead phrasing, {tails['chorus']}")
     if kind == "bridge":
-        return (f"8-bar contrasting studio break; {primary} develops the main motif; {secondary} answers sparsely; "
+        return (f"8-bar contrasting break; {primary} develops the main motif; {secondary} answers sparsely; "
                 f"reduced texture, harmonic tension, rebuild toward final chorus")
     return (f"Gradually reduce the arrangement; strip back to {primary}; gentle expressive delivery; "
             f"resolve the main motif and allow a natural final decay")
+
+
+def scrub_excluded_tag(line: str, excluded) -> str:
+    """Drop clauses that name an excluded instrument from a generated [Section: ...] tag."""
+    stripped = line.strip()
+    match = re.fullmatch(r"\[([^:\]]+):\s*(.*)\]", stripped)
+    if not match:
+        if re.fullmatch(r"\[[^]]+\]", stripped) and is_blocked(stripped, excluded):
+            cleaned = scrub_excluded(stripped[1:-1], excluded)
+            return f"[{cleaned}]" if cleaned else ""
+        return line
+    head, body = match.groups()
+    cleaned = scrub_excluded(body, excluded)
+    return f"[{head}: {cleaned}]" if cleaned else f"[{head}]"
 
 
 def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
@@ -315,11 +398,13 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
                         compact: bool = False, meter_cue: str = "",
                         song_traffic: str = "", instruments: str = "",
                         rhythm: str = "", bpm: int = 0, mood: str = "",
-                        production: str = "") -> str:
+                        production: str = "", genre: str = "") -> str:
     """Insert section and performance cues while preserving each lyric line exactly."""
     raw = lyrics.strip()
     if not raw:
         return ""
+    family = texture_family(genre, instruments, production)
+    keep_cue = TEXTURE_TAILS[family]["keep"]
     stanzas = re.split(r"\n\s*\n", raw)
     stanza_lines = [stanza.splitlines() for stanza in stanzas]
     signatures = [_stanza_signature(lines[1:] if lines and re.fullmatch(r"\[[^]]+\]", lines[0].strip()) else lines)
@@ -334,7 +419,7 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
     if not compact and not any(lines and re.fullmatch(r"\[[^]]+\]", lines[0].strip())
                                and section_kind(lines[0]) == "intro" for lines in stanza_lines):
         intro_detail = _section_detail("intro", vocal_character, vocal_delivery, instrument_cues,
-                                       rhythm, bpm, mood, arrangement, 0)
+                                       rhythm, bpm, mood, arrangement, 0, family)
         out.extend((f"[Intro: {intro_detail}]", ""))
     verse_count = 0
     chorus_count = 0
@@ -364,7 +449,7 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
                     details += "; " + "; ".join(vocal_cues)
         else:
             details = _section_detail(kind, vocal_character, vocal_delivery, instrument_cues,
-                                      rhythm, bpm, mood, arrangement, stanza_index)
+                                      rhythm, bpm, mood, arrangement, stanza_index, family)
         out.append(f"[{_heading_text(heading)}: {details}]")
         for index, line in enumerate(lyric_lines):
             if line_cues and not compact and index == max(2, len(lyric_lines) // 2) and not line.lstrip().startswith("["):
@@ -373,11 +458,11 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
                 out.append(f"[{cue}; {transition}]")
             out.append(line)
         if lyric_lines and not compact:
-            out.append(f"[{transition}; preserve natural breath and transient detail]")
+            out.append(f"[{transition}; {keep_cue}]")
         out.append("")
     if not compact:
         outro_detail = _section_detail("outro", vocal_character, vocal_delivery, instrument_cues,
-                                       rhythm, bpm, mood, arrangement, len(stanzas))
+                                       rhythm, bpm, mood, arrangement, len(stanzas), family)
         out.extend((f"[Outro: {outro_detail}]", "[End Track]"))
     return "\n".join(out).strip()
 
@@ -396,12 +481,26 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
         studio_safe(value) for value in (vocal_character, vocal_delivery, arrangement, mix_chain, song_traffic)
     )
     gear = "\n".join(studio_safe(line) for line in gear.splitlines() if studio_safe(line))
+    excluded = forbidden_instruments(brief)
+    if excluded:
+        instruments = filter_instruments(instruments, excluded)
+        production, extra, mix_chain = (scrub_excluded(value, excluded, ",") for value in (production, extra, mix_chain))
+        arrangement = scrub_excluded(arrangement, excluded)
+        if song_traffic:
+            song_traffic = " > ".join(step for step in re.split(r"\s*>\s*", song_traffic) if not is_blocked(step, excluded))
+        gear = "\n".join(line for line in gear.splitlines() if not is_blocked(line, excluded))
     if clean(meter_override):
         meter_style, meter_cue = meter_only_directives(meter_override)
         rhythm_prompt = f"{clean(meter_override)} meter with genre-consistent rhythmic articulation"
     else:
         meter_style, meter_cue = meter_directives(rhythm)
         rhythm_prompt = RHYTHM_TAGS.get(rhythm, clean(rhythm))
+    if excluded and is_blocked(rhythm_prompt, excluded):
+        # Ritim etiketi yasaklanan bir enstrümanı anıyorsa (ör. davulsuz isteğinde "brushes and soft kick") etiketi sadeleştir.
+        trimmed = re.split(r"\s+with\s+", rhythm_prompt)[0]
+        rhythm_prompt = trimmed if not is_blocked(trimmed, excluded) else "gentle steady pulse carried by plucked and strummed instruments"
+        if is_blocked(rhythm_prompt, excluded):
+            rhythm_prompt = "gentle steady pulse carried by the remaining instruments"
     instrumental = any(term in vocals.casefold() for term in ('instrumental', 'no vocals', 'no lead vocal'))
     if instrumental:
         arrangement = re.sub(r'\b(?:lead )?vocal\b', 'lead melody', arrangement, flags=re.I)
@@ -423,12 +522,15 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
     structured = build_lyrics_prompt(lyrics, vocal_character, vocal_delivery, arrangement, line_cues,
                                      meter_cue=meter_cue, song_traffic=song_traffic,
                                      instruments=instruments, rhythm=rhythm_prompt, bpm=bpm,
-                                     mood=mood, production=production)
+                                     mood=mood, production=production, genre=genre)
     if len(structured) > LYRICS_LIMIT:
         structured = build_lyrics_prompt(lyrics, vocal_character, vocal_delivery, compact=True,
                                          meter_cue=meter_cue, song_traffic=song_traffic,
                                          instruments=instruments, rhythm=rhythm_prompt, bpm=bpm,
-                                         mood=mood, production=production)
+                                         mood=mood, production=production, genre=genre)
+    if excluded:
+        structured = "\n".join(scrub_excluded_tag(line, excluded) for line in structured.splitlines())
+        structured = re.sub(r"\n{3,}", "\n\n", structured)
     if instrumental:
         structured = '[Instrumental]\n' + (f'[{meter_cue}]\n' if meter_cue else '') + '[Arrangement: ' + clip_words(arrangement or 'develop the main motif with contrasting sections', 350) + ']\n[End]'
     raw_lyrics = lyrics.strip()
@@ -450,6 +552,8 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
         guide = "Ses yüklemesi gerekmez. "
     guide += "Custom modunda Style Prompt'u Styles alanına, Lyrics Prompt'u Lyrics alanına yapıştırın. Teknik ve ekipman tarifleri yaratıcı yönlendirmedir; Suno bunları birebir uygulamayabilir."
     guide += f" Çıktılar Style için {STYLE_LIMIT}, Lyrics için {LYRICS_LIMIT} karakter sınırına göre hazırlanmıştır."
+    if "drum" in excluded and has_audio and rhythm_reference:
+        guide += " Davulsuz istediğin için ritim referansı yalnızca tempoyu göstermek içindir; Suno'ya yüklemeden önce kısık tutman veya yalnızca Style metnini kullanman daha doğru olur."
     slider_plan = recommend_slider_plan(has_audio, preserve, creativity, rhythm_reference=rhythm_reference)
     sliders = recommend_sliders(has_audio, preserve, creativity, rhythm_reference=rhythm_reference)
     return {"style": style, "lyrics": structured, "sliders": sliders, "slider_plan": slider_plan, "guide": guide,

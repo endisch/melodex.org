@@ -16,6 +16,7 @@ import numpy as np
 from audio_engine import RHYTHMS, SAMPLE_RATE, analyze, make_drums, parse_steps, read_audio, render_reference, save_wav, resample_audio
 from arrangement_engine import build_creative_plan
 from creative_assistant import expand_brief
+from music_direction import forbidden_instruments
 from music_direction import resolve_input_defaults
 from prompts import build_prompts, suggest_gear
 
@@ -311,7 +312,8 @@ class ReferenceAPI:
                 except (TypeError, ValueError):
                     source_bpm = None
             plan_bpm = bpm
-            plan = build_creative_plan(genre, instruments, mood, rhythm, plan_bpm, lyrics, source_bpm=source_bpm)
+            plan = build_creative_plan(genre, instruments, mood, rhythm, plan_bpm, lyrics, source_bpm=source_bpm,
+                                       excluded=forbidden_instruments(str(data.get("brief", ""))))
             plan['applied'] = {'target_bpm': bpm, 'rhythm': rhythm, 'genre': genre}
             return {'ok': True, 'plan': plan}
         except Exception as exc:

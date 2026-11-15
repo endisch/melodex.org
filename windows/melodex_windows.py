@@ -23,7 +23,7 @@ if not getattr(sys, 'frozen', False):
 from project_store import atomic_write, read_project, save_project
 from window_chrome import TitleBar, ResizeFrame, icon
 
-VERSION = '1.1.0'
+VERSION = '2.0.0'
 PRODUCT = 'Melodex'
 
 
@@ -183,7 +183,7 @@ def main():
     class BrandSplash(QWidget):
         def __init__(self):
             screen=app.primaryScreen().availableGeometry()
-            background=QPixmap(screen.size());background.fill(QColor('#13101d'))
+            background=QPixmap(screen.size());background.fill(QColor('#000000'))
             super().__init__(None,Qt.FramelessWindowHint)
             self.setWindowTitle('Melodex Başlangıç')
             self.setGeometry(screen)
@@ -198,12 +198,12 @@ def main():
             self.hotspot.setGeometry(screen.width()//2-210,screen.height()//2-230,420,360)
             self.hotspot.setCursor(Qt.PointingHandCursor);self.hotspot.setStyleSheet('QPushButton{background:transparent;border:0}')
             self.hotspot.clicked.connect(self.request_open)
-            self.skip=QLabel('<a href="studyo" style="color:#a295b2;text-decoration:none">Stüdyoya geç</a>',self)
+            self.skip=QLabel('<a href="studyo" style="color:#9A8F89;text-decoration:none">Stüdyoya geç</a>',self)
             self.skip.setGeometry(65,screen.height()-68,220,35);self.skip.setTextInteractionFlags(Qt.TextBrowserInteraction);self.skip.linkActivated.connect(self.request_open)
             self.mute=QPushButton('',self);self.mute.setGeometry(screen.width()-95,screen.height()-70,35,35)
-            self.mute.setIcon(icon('sound' if self.enabled else 'muted', '#bdb0d4'))
+            self.mute.setIcon(icon('sound' if self.enabled else 'muted', '#B8ADA6'))
             self.mute.setAccessibleName('Açılış sesini aç veya kapat');self.mute.setToolTip('Açılış sesini aç veya kapat')
-            self.mute.setStyleSheet('QPushButton{background:transparent;color:#a99bbb;border:0;font:18px "Segoe UI"}')
+            self.mute.setStyleSheet('QPushButton{background:transparent;color:#A39A94;border:0;font:18px "Segoe UI"}')
             self.mute.clicked.connect(self.toggle_sound)
 
         def request_open(self,*_):
@@ -231,29 +231,46 @@ def main():
         def toggle_sound(self):
             import winsound
             self.enabled=not self.enabled;self.settings.setValue('brand_sound',self.enabled)
-            self.mute.setIcon(icon('sound' if self.enabled else 'muted', '#bdb0d4'))
+            self.mute.setIcon(icon('sound' if self.enabled else 'muted', '#B8ADA6'))
             if not self.enabled:winsound.PlaySound(None,winsound.SND_PURGE)
 
         def paintEvent(self,event):
-            from PySide6.QtGui import QRadialGradient,QFont
+            from PySide6.QtCore import QPointF
+            from PySide6.QtGui import QRadialGradient,QFont,QPainterPath,QPen
             painter=QPainter(self);painter.setRenderHint(QPainter.Antialiasing);painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            painter.fillRect(self.rect(),QColor('#13101d'))
-            gradient=QRadialGradient(self.width()*.5,self.height()*.42,self.width()*.45)
-            gradient.setColorAt(0,QColor('#2b2039'));gradient.setColorAt(1,QColor('#13101d'))
-            painter.fillRect(self.rect(),gradient)
+            painter.fillRect(self.rect(),QColor('#000000'))
             elapsed=time.monotonic()-self.born;cx=self.width()/2;cy=self.height()/2-60
-            progress=min(1,max(0,elapsed/1.5));eased=1-(1-progress)**3
-            painter.setOpacity(eased);painter.drawPixmap(int(cx-88),int(cy-158),176,176,self.symbol)
-            total=self.positions[-1]['x']+self.positions[-1]['width'];scale=.90
+            hit=QPointF(cx,cy-70)
+            # Siyah ekran, 0,5 sn'de düşen damla, 1,45 sn'de yüzeye değer; sonra halkalar, logo ve yazı (web açılışıyla aynı sıra).
+            glow=min(1,max(0,(elapsed-1.45)/1.4))
+            if glow>0:
+                radial=QRadialGradient(hit,self.width()*.38);radial.setColorAt(0,QColor(255,84,59,int(46*glow)));radial.setColorAt(1,QColor(255,84,59,0))
+                painter.fillRect(self.rect(),radial)
+            fall=min(1,max(0,(elapsed-.5)/.95))
+            if 0<fall<1:
+                y=-40+(hit.y()-(-40))*(fall**2.2);w=9.0;h=15.0
+                path=QPainterPath();path.moveTo(cx,y-h)
+                path.cubicTo(cx+w*.2,y-h*.35,cx+w,y-h*.05,cx+w,y+h*.25);path.cubicTo(cx+w,y+h*.75,cx-w,y+h*.75,cx-w,y+h*.25);path.cubicTo(cx-w,y-h*.05,cx-w*.2,y-h*.35,cx,y-h)
+                painter.setOpacity(min(1,fall*8));painter.fillPath(path,QColor('#FF6A45'))
+            for ring in range(3):
+                t=(elapsed-1.45-ring*.2)/1.9
+                if 0<t<1:
+                    radius=14+min(self.width(),self.height())*.5*(1-(1-t)**3)
+                    painter.setOpacity((1-t)*.8);painter.setPen(QPen(QColor('#FF8A5B'),1.6));painter.setBrush(Qt.NoBrush)
+                    painter.drawEllipse(hit,radius,radius)
+            progress=min(1,max(0,(elapsed-1.5)/1.25));eased=1-(1-progress)**4
+            painter.setOpacity(eased);painter.save();painter.translate(hit);painter.scale(.55+.45*eased,.55+.45*eased)
+            painter.drawPixmap(-88,-88,176,176,self.symbol);painter.restore()
+            scale=.58;total=self.positions[-1]['x']+self.positions[-1]['width'];baseline=self.positions[0].get('baseline',250)
             for i,(letter,metric) in enumerate(zip(self.letters,self.positions)):
-                fade=min(1,max(0,(elapsed-.40-i*.065)/.7));painter.setOpacity(fade)
-                painter.drawPixmap(int(cx-total*scale/2+metric['x']*scale),int(cy+38+10*(1-fade)),int(letter.width()*scale),int(letter.height()*scale),letter)
-            painter.setOpacity(min(1,max(0,(elapsed-1.1)/.7)));painter.setPen(QColor('#b2a7bf'));painter.setFont(QFont('Segoe UI',11))
-            painter.drawText(int(cx-250),int(cy+154),500,30,Qt.AlignCenter,'Bir fikirden senin şarkına')
-            painter.setOpacity(.65);painter.setPen(QColor('#6d5c80'));painter.drawLine(int(cx-140),int(cy+215),int(cx+140),int(cy+215))
-            painter.setPen(QColor('#9789a6'));painter.setFont(QFont('Segoe UI',9));message='Başlamak için logoya dokun' if self.studio_ready else 'Stüdyon hazırlanıyor'
-            painter.drawText(int(cx-250),int(cy+235),500,30,Qt.AlignCenter,message)
-            painter.setOpacity(1);painter.setPen(QColor('#91879e'));painter.setFont(QFont('Segoe UI',9))
+                fade=min(1,max(0,(elapsed-2.25-i*.06)/.7));painter.setOpacity(fade)
+                painter.drawPixmap(int(cx-total*scale/2+metric['x']*scale),int(cy+118-baseline*scale+12*(1-fade)),int(letter.width()*scale),int(letter.height()*scale),letter)
+            painter.setOpacity(min(1,max(0,(elapsed-2.8)/.8)));painter.setPen(QColor('#8F8680'));painter.setFont(QFont('Segoe UI',10))
+            painter.drawText(int(cx-250),int(cy+170),500,30,Qt.AlignCenter,'BİR FİKİRDEN SENİN ŞARKINA')
+            painter.setOpacity(.65);painter.setPen(QColor('#5a2d23'));painter.drawLine(int(cx-140),int(cy+232),int(cx+140),int(cy+232))
+            painter.setPen(QColor('#8F8680'));painter.setFont(QFont('Segoe UI',9));message='Başlamak için logoya dokun' if self.studio_ready else 'Stüdyon hazırlanıyor'
+            painter.drawText(int(cx-250),int(cy+250),500,30,Qt.AlignCenter,message)
+            painter.setOpacity(1);painter.setPen(QColor('#6F6862'));painter.setFont(QFont('Segoe UI',9))
             painter.drawText(65,53,'MELODEX');painter.drawText(self.width()-245,53,'ARANJMAN STÜDYOSU')
             painter.end()
 
@@ -262,7 +279,7 @@ def main():
 
     splash = BrandSplash()
     splash.showFullScreen()
-    splash.showMessage('Stüdyon hazırlanıyor', Qt.AlignBottom | Qt.AlignHCenter, QColor('#c5bedf'))
+    splash.showMessage('Stüdyon hazırlanıyor', Qt.AlignBottom | Qt.AlignHCenter, QColor('#C9BFB8'))
     app.processEvents()
     assets = BASE / 'desktop_ui' if getattr(sys, 'frozen', False) else BASE / 'windows/desktop_ui'
     startup = {}
@@ -362,7 +379,7 @@ def main():
             self.profile.setUrlRequestInterceptor(self.interceptor)
             self.page = Page(self.profile, self.view)
             self.view.setPage(self.page)
-            self.page.setBackgroundColor(QColor('#f8f7fb'))
+            self.page.setBackgroundColor(QColor('#090B0E'))
             self.page.settings().setAttribute(QWebEngineSettings.JavascriptCanAccessClipboard, True)
             self.page.permissionRequested.connect(self.permission)
             self.profile.downloadRequested.connect(self.download)

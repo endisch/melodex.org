@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from arrangement_styles import tailor_arrangements
+from music_direction import is_blocked, scrub_excluded
 
 import re
 import hashlib
@@ -242,7 +243,7 @@ def _song_profile(mood: str, lyrics: str, rhythm: str) -> str:
     return f"Bu şarkının {emotion}, {flow} ve {_meter_of(rhythm)} ölçü akışı için"
 
 
-def _personalized_items(items, fallback, instruments: str, context: str, profile: str):
+def _personalized_items(items, fallback, instruments: str, context: str, profile: str, limit: int = 3):
     existing = instruments.casefold()
     digest = int(hashlib.sha256(context.encode("utf-8")).hexdigest()[:12], 16)
     primary = list(items)
@@ -262,7 +263,7 @@ def _personalized_items(items, fallback, instruments: str, context: str, profile
             continue
         result.append({"name": name, "reason": f"{profile} {reason[0].lower() + reason[1:]}", "prompt": name})
         seen.add(key)
-        if len(result) == 3:
+        if len(result) == limit:
             break
     return result
 
@@ -273,8 +274,12 @@ def _meter_note(rhythm: str) -> str:
     return "Preserve the selected groove while varying density between sections"
 
 
+def _without_excluded(items, excluded):
+    return [item for item in items if not is_blocked(f"{item['name']} {item['prompt']}", excluded)]
+
+
 def build_creative_plan(genre: str, instruments: str, mood: str, rhythm: str, bpm: int,
-                        lyrics: str = "", source_bpm: int | None = None) -> dict:
+                        lyrics: str = "", source_bpm: int | None = None, excluded=()) -> dict:
     meter_note = _meter_note(rhythm)
     compatible, surprise = _palette(genre)
     context = f"{genre}|{mood}|{lyrics}|{rhythm}|{bpm}"
@@ -330,10 +335,18 @@ def build_creative_plan(genre: str, instruments: str, mood: str, rhythm: str, bp
         },
     ]
     arrangements = tailor_arrangements(genre, instruments, lyrics, arrangements)
+    compatible_items = _personalized_items(compatible, DEFAULT_PALETTE[0], instruments, context + "|compatible", profile)
+    surprise_items = _personalized_items(surprise, DEFAULT_PALETTE[1], instruments, context + "|surprise", profile)
+    if excluded:
+        for item in arrangements:
+            item["arrangement"] = scrub_excluded(item["arrangement"], excluded)
+            item["song_traffic"] = " > ".join(step for step in re.split(r"\s*>\s*", item["song_traffic"]) if not is_blocked(step, excluded))
+        compatible_items = _without_excluded(_personalized_items(compatible, DEFAULT_PALETTE[0], instruments, context + "|compatible", profile, 12), excluded)[:3]
+        surprise_items = _without_excluded(_personalized_items(surprise, DEFAULT_PALETTE[1], instruments, context + "|surprise", profile, 12), excluded)[:3]
     return {
         "arrangements": arrangements,
-        "compatible": _personalized_items(compatible, DEFAULT_PALETTE[0], instruments, context + "|compatible", profile),
-        "surprise": _personalized_items(surprise, DEFAULT_PALETTE[1], instruments, context + "|surprise", profile),
+        "compatible": compatible_items,
+        "surprise": surprise_items,
         "tempo_meter": _tempo_meter_suggestions(genre, mood, lyrics, rhythm, bpm, source_bpm),
         "context": f"{genre}; {mood}; {bpm} BPM; {rhythm}",
     }

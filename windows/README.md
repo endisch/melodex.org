@@ -29,10 +29,14 @@ Qt'nin Windows ICU API'si, geliştirici bilgisayarındaki Poppler DLL'iyle gölg
 spec dosyasındaki filtre bu çakışmayı engeller. Windows yayıncı sertifikası ayrıca
 sağlanırsa EXE ve Setup için Authenticode imzası yayın aşamasında eklenebilir.
 
-Envato JUST Sans font dosyaları EXE içine eklenmez. Marka için oluşturulan sabit
-vektör ve raster tasarımlar kullanılır. Fonta ihtiyaç duyan tasarım üretimi için
-geliştiricinin kendi lisanslı font kopyası gerekir. Web fontlarının kullanımı ayrı
-web ürünü kapsamındadır. EXE'deki metinler paketlenmiş açık lisanslı fontlarla çalışır.
+Arayüz yazı tipleri (Cormorant Garamond, Space Grotesk, JetBrains Mono; SIL Open Font
+License) `ui/assets/fonts` altında paketlenir ve derleme sırasında ağdan font indirilmez.
+Lisans metinleri aynı klasördedir. Yerel açılışın "melodex" harfleri
+`windows/assets/letters` ve `letter-metrics.json` içindeki önceden çizilmiş görsellerdir.
+
+Aynı adımları tek komutla çalıştırmak ve güncelleme bildirimini imzalamak için
+`windows/build.ps1`, bulut derlemesi için `.github/workflows/windows-build.yml` kullanılır.
+Bulut derlemesi imzasız kurulum dosyası üretir; anahtar CI'ya konmaz.
 
 ## Doğrulama
 
@@ -57,6 +61,12 @@ Güncelleme imzalama anahtarı yalnızca bu bilgisayarda
 kullanıcı ve SYSTEM ile sınırlandırılmıştır. Anahtarı depoya, EXE'ye veya yayına ekleme.
 Mevcut kullanıcıların doğrulama anahtarını değiştirmek için ayrıca geçiş gerekir;
 her derlemede yeni bir imzalama anahtarı oluşturma.
+
+**2.0.0 anahtar yenilemesi.** 2.0.0 ile imza anahtarı çifti yenilendi; yeni doğrulama
+anahtarı `windows/update-public-key.hex` içindedir. 1.x uygulamaları eski anahtarı ve
+eski güncelleme adresini bildiği için 2.0.0'ı otomatik almaz; kullanıcılar kurulum
+dosyasını sitenin indirme bağlantısından bir kez elle yüklemelidir. 2.0.0'dan sonraki
+tüm güncellemeler yeni anahtarla otomatik gelir.
 
 ```powershell
 & work/desktop-venv/Scripts/python.exe outputs/melodex/windows/release_manifest.py --key "$env:LOCALAPPDATA/MelodexPublisher/update-key.pem" --installer outputs/melodex-windows/Melodex-Setup-1.1.0-x64.exe --version 1.1.0 --output outputs/melodex/ui/updates/windows.json
@@ -91,3 +101,12 @@ Sürgüler `slider_plan` içinde sayısal kontroller olarak döner; eski `slider
 metin alanı uyumluluk için korunur. Masaüstü köprüsü ayar planını proje dosyasına
 kaydeder. Sürgüler Suno hesabına API ile uygulanmaz; kullanıcı değerleri kopyalar.
 Kalite denetimi: `python -m unittest test_prompt_quality test_server`.
+
+## 2.0.0 yeni arayüz
+
+Arayüz sıfırdan MAİS tasarım diliyle yazıldı: #090B0E zemin, #FF543B terracotta gradyan,
+cam yüzeyler, tam yuvarlak butonlar ve belirgin gölgeler. Üç tema (Stüdyo, Akış, İmza) yalnızca
+renk değiştirir; yerleşim aynıdır ve masaüstü kabuğunun tema denetimi bunu doğrular.
+Web açılışı: siyah ekran, düşen su damlası, logo, site logonun altından açılır. Masaüstünde
+aynı sırayı yerel açılış penceresi oynatır. Motor, API sözleşmesi ve masaüstü köprüsü
+(`window.melodexDesktop`) değişmedi.

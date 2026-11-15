@@ -1,0 +1,95 @@
+name: Windows derlemesi
+
+# Kurulum dosyasını derler ve sınar. İmzalama anahtarı BURADA KULLANILMAZ ve depoya/CI'ya konmaz:
+# güncelleme bildirimi (windows.json) yayıncının kendi bilgisayarında imzalanır.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: windows/requirements-lock.txt
+
+      - name: Gerekli klasörleri denetle
+        shell: pwsh
+        run: |
+          foreach ($path in 'windows/lisanslar','windows/hooks','windows/assets/letters','windows/assets/letter-metrics.json','ui/assets/melodex-logo.wav') {
+            if (-not (Test-Path $path)) { throw "Eksik: $path" }
+          }
+
+      - name: Bağımlılıkları kur
+        shell: pwsh
+        run: python -m pip install -r windows/requirements-lock.txt
+
+      - name: FFmpeg (LGPL, paylaşımlı) indir
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP/ffmpeg.zip"
+          Invoke-WebRequest 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip' -OutFile $zip
+          Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP/ffmpeg"
+          $source = Get-ChildItem "$env:RUNNER_TEMP/ffmpeg" -Directory | Select-Object -First 1
+          New-Item -ItemType Directory -Force windows/ffmpeg | Out-Null
+          Copy-Item "$($source.FullName)/bin/*" windows/ffmpeg -Recurse -Force
+          Copy-Item "$($source.FullName)/LICENSE.txt" windows/ffmpeg -Force -ErrorAction SilentlyContinue
+          if (-not (Test-Path windows/ffmpeg/ffmpeg.exe)) { throw 'ffmpeg.exe bulunamadı' }
+
+      - name: Testler
+        shell: pwsh
+        run: |
+          python -m unittest test_prompt_quality test_server
+          Push-Location windows; python -m unittest test_desktop; Pop-Location
+
+      - name: Arayüz ve görselleri hazırla
+        shell: pwsh
+        run: python windows/prepare_assets.py
+
+      - name: PyInstaller
+        shell: pwsh
+        run: python -m PyInstaller --noconfirm --distpath build/dist --workpath build/work windows/Melodex.spec
+
+      - name: Paketlenmiş uygulamanın kendi sınaması
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $env:QTWEBENGINE_CHROMIUM_FLAGS = '--no-sandbox'
+          ./build/dist/Melodex/Melodex.exe --self-test build/self-test.json --data-dir build/test-data
+          if (Test-Path build/self-test.json) { Get-Content build/self-test.json -Raw }
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          New-Item -ItemType Directory -Force build/release | Out-Null
+          & $iscc "/DAppBuild=$((Resolve-Path build/dist/Melodex).Path)" "/DReleaseDir=$((Resolve-Path build/release).Path)" windows/Melodex.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup başarısız' }
+
+      - name: Özet (SHA-256 ve boyut)
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem build/release -Filter 'Melodex-Setup-*-x64.exe' | Select-Object -First 1
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
+          @{ file = $installer.Name; sha256 = $hash; size = $installer.Length } | ConvertTo-Json | Set-Content build/release/build-info.json
+          Get-Content build/release/build-info.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: melodex-windows-kurulum
+          path: |
+            build/release/Melodex-Setup-*-x64.exe
+            build/release/build-info.json
+            build/self-test.json
+          if-no-files-found: error

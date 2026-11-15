@@ -3,8 +3,8 @@
 from __future__ import annotations
 import re
 
-from prompts import suggest_gear
-from music_direction import select_profile, forbidden_instruments, mood_direction
+from prompts import suggest_gear, texture_family
+from music_direction import select_profile, forbidden_instruments, mood_direction, filter_instruments
 
 
 PROFILES = (
@@ -169,6 +169,13 @@ PROFILES = (
 INSTRUMENT_ALIASES = (
     (("karadeniz kemençesi", "karadeniz kemencesi", "kemençe", "kemence"), "Black Sea kemenche"),
     (("tulum",), "tulum"),
+    (("kontrbas", "kontrabas", "contrabass", "double bass", "upright bass", "akustik bas"), "upright bass"),
+    (("synth bas", "synth bass", "sentez bas"), "synth bass"),
+    (("derin bas", "deep bass", "sub bas", "sub bass", "808"), "deep 808 bass"),
+    (("elektrik piyano", "electric piano", "rhodes"), "Rhodes electric piano"),
+    (("perküsyon", "perkusyon", "percussion"), "hand percussion"),
+    (("trombon", "trombone"), "trombone"),
+    (("obua", "oboe"), "oboe"),
     (("perdesiz bass", "perdesiz bas", "fretless bass"), "fretless bass"),
     (("asma davul",), "Turkish double-headed davul"),
     (("akustik gitar", "acoustic guitar"), "steel-string acoustic guitar"),
@@ -225,6 +232,19 @@ SEMANTIC_DIRECTIONS = (
     (("gitarlar sıcak", "gitar sıcak", "sicak gitar", "warm guitar"),
      "rounded guitar tone, smooth pick attack, warm tube-amplifier harmonics"),
 )
+
+# Used only when the brief says nothing about how the vocal should sound.
+DEFAULT_DELIVERY = {
+    "band": "clear diction, intimate verse phrasing, a more open chorus tone and controlled vibrato",
+    "acoustic": "clear diction, intimate verse phrasing, a more open chorus tone and controlled vibrato",
+    "rap": "rhythmic flow, crisp consonants, a tight pocket and a melodic hook section",
+    "electronic": "clean centered phrasing, smooth legato lines and a lifted chorus tone",
+    "ambient": "airy sustained phrasing, soft onsets and long breaths",
+    "rock": "firm projection, controlled grit and an open anthemic chorus",
+    "orchestral": "expressive legato phrasing with wide dynamic shaping",
+    "folk": "plain expressive phrasing with idiomatic ornaments",
+    "arabesk": "emotive ornamented phrasing with controlled vibrato",
+}
 
 ARRANGEMENT_DIRECTIONS = (
     (("sakin başla", "sakin basla", "yavaş başla", "yavas basla", "yumuşak başla", "yumusak basla"),
@@ -301,23 +321,24 @@ def expand_brief(brief: str, rhythm: str, bpm: int, genre_hint: str = "", has_ly
     text = " ".join(str(brief).strip().split())
     lower = text.casefold()
     result = select_profile(text, rhythm, PROFILES, genre_hint)
-    requested_instruments = extract_instruments(lower)
+    blocked = forbidden_instruments(text)
+    requested_instruments = filter_instruments(extract_instruments(lower), blocked)
     if requested_instruments:
         result["instruments"] = requested_instruments
-
-    blocked = forbidden_instruments(text)
-    if blocked:
-        items = [item.strip() for item in result['instruments'].split(',')]
-        result['instruments'] = ', '.join(item for item in items if not any(word in item.casefold() for word in blocked))
-        if not result['instruments']:
-            result['instruments'] = 'piano' if 'piano' not in blocked else 'warm synthesizer chords'
+    elif blocked:
+        result["instruments"] = filter_instruments(result["instruments"], blocked)
+        if not result["instruments"]:
+            result["instruments"] = "warm synthesizer chords" if "piano" in blocked else "piano"
+    result["excluded"] = blocked
     mood = mood_direction(text)
 
-    if any(word in lower for word in ("düet", "duet")):
+    female_voice = re.search(r"(?<!\w)(?:kadın\w*|kız\w*|female|soprano|alto|mezzo)(?!\w)", lower)
+    male_voice = re.search(r"(?<!\w)(?:erkek\w*|male|tenor|bariton\w*|baritone)(?!\w)", lower)
+    if re.search(r"(?<!\w)(?:düet\w*|duet\w*)(?!\w)", lower) or (female_voice and male_voice):
         vocal = "contrasting male and female duet vocals"
-    elif any(word in lower for word in ("kadın", "female", "soprano", "alto")):
+    elif female_voice:
         vocal = "expressive female lead vocal"
-    elif any(word in lower for word in ("erkek", "male", "tenor", "bariton", "baritone")):
+    elif male_voice:
         vocal = "expressive male lead vocal"
     elif any(word in lower for word in ("enstrümantal", "instrumental", "vokalsiz")):
         vocal = "instrumental, no lead vocal"
@@ -327,9 +348,8 @@ def expand_brief(brief: str, rhythm: str, bpm: int, genre_hint: str = "", has_ly
         vocal = "warm expressive lead vocal"
 
     delivery_parts = _matched_directions(lower, VOCAL_DELIVERY_DIRECTIONS)
-    delivery = _unique_join(delivery_parts) if delivery_parts else (
-        "clear diction, intimate verse phrasing, a more open chorus tone and controlled vibrato"
-    )
+    delivery = _unique_join(delivery_parts) if delivery_parts else DEFAULT_DELIVERY.get(
+        texture_family(result.get("genre", ""), result.get("instruments", "")), DEFAULT_DELIVERY["band"])
 
     if any(word in lower for word in ('ingilizce', 'english')):
         delivery += ', clear English diction'

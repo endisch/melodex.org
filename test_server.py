@@ -31,6 +31,32 @@ class MelodexIntegrationTests(unittest.TestCase):
                 'kick': '0,8', 'snare': '4,12', 'hat': '0,2,4,6,8,10,12,14',
                 'pattern_steps': 16, 'swing': 0, 'drums_level': 24}
 
+    def test_every_file_the_page_loads_exists_and_fonts_are_self_hosted(self):
+        import re
+        html = self.client.get('/').get_data(as_text=True)
+        references = re.findall(r'(?:src|href)="(/[^"#]+)"', html)
+        references += re.findall(r"url\('(/[^']+)'\)", self.client.get('/fonts.css').get_data(as_text=True))
+        self.assertTrue(references)
+        for reference in dict.fromkeys(references):
+            if reference.startswith('/download/'):
+                continue
+            response = self.client.get(reference)
+            self.assertEqual(response.status_code, 200, reference)
+        self.assertNotIn('fonts.googleapis.com', html)
+        self.assertIn('Cormorant Garamond', self.client.get('/fonts.css').get_data(as_text=True))
+        stylesheet = self.client.get('/mais.css').get_data(as_text=True)
+        for token in ('#090B0E', '#FF543B', 'border-radius:999px'):
+            self.assertIn(token, stylesheet)
+
+    def test_the_interface_keeps_the_hooks_the_windows_shell_depends_on(self):
+        html = self.client.get('/').get_data(as_text=True)
+        for hook in ('data-design="Stüdyo"', 'mx-theme-picker', 'data-motion-toggle', 'data-generate', 'data-results',
+                     'data-brief', 'data-tempo', 'data-vocal', 'data-rhythm', 'data-other-genre', 'data-fusion',
+                     'data-genres', 'data-audio-canvas', 'mx-studio-v2', 'data-rail="3"', 'data-step="3"'):
+            self.assertIn(hook, html)
+        for theme in ('Stüdyo', 'Akış', 'İmza'):
+            self.assertIn('<option value="%s">' % theme, html)
+
     def test_health_and_static_do_not_allocate_sessions(self):
         self.assertEqual(self.client.get('/api/health').json['application'], 'melodex')
         response = self.client.get('/')
@@ -97,6 +123,14 @@ class MelodexIntegrationTests(unittest.TestCase):
         self.assertFalse(server.sessions)
         self.assertFalse(directory.exists())
 
+    def test_apex_domain_redirects_to_www(self):
+        response = self.client.get('/', headers={'Host': 'melodex.org'})
+        self.assertEqual(response.status_code, 308)
+        self.assertEqual(response.headers['Location'], 'https://www.melodex.org/')
+
+    def test_update_feed_points_to_the_new_domain(self):
+        from windows import updater
+        self.assertEqual(updater.FEED, 'https://www.melodex.org/updates/windows.json')
 
 if __name__ == '__main__':
     unittest.main()

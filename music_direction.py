@@ -9,7 +9,7 @@ EXTRA_PROFILES = (
     (('electronica', 'electroacoustic', 'idm', 'experimental pop'), dict(genre='electronica', instruments='designed synthesizer textures, syncopated electronic percussion, sub bass, processed melodic samples', production='distinctive sound design, rhythmic contrast and a coherent recurring motif')),
     (('baroque pop', 'chamber pop'), dict(genre='baroque pop', instruments='chamber strings, harpsichord, melodic bass, restrained acoustic drums', production='chamber-pop arrangement with contrapuntal strings and a clear vocal center')),
     (('klasik', 'classical', 'neoclassical', 'neoklasik', 'orchestral', 'orkestral'), dict(genre='contemporary neoclassical', instruments='grand piano, chamber strings, cello, woodwinds', production='natural chamber acoustics, expressive phrasing, wide dynamics and a clear melodic theme', instrumental_default=True)),
-    (('sinematik', 'cinematic', 'soundtrack', 'film score', 'game score'), dict(genre='cinematic soundtrack', instruments='string ensemble, piano, low brass, orchestral percussion, evolving textures', production='thematic orchestration, deliberate tension and release, a gradual rise in ensemble density', instrumental_default=True)),
+    (('sinematik', 'cinematic', 'soundtrack', 'film score', 'game score', 'film müziği', 'film muzigi', 'dizi müziği', 'oyun müziği'), dict(genre='cinematic soundtrack', instruments='string ensemble, piano, low brass, orchestral percussion, evolving textures', production='thematic orchestration, deliberate tension and release, a gradual rise in ensemble density', instrumental_default=True)),
     (('türk sanat', 'turkish classical', 'tasavvuf', 'sufi', 'fasıl'), dict(genre='Turkish classical music', instruments='oud, qanun, ney, tanbur, bowed strings, hand percussion', production='idiomatic modal phrasing, restrained ornamentation and a balanced acoustic ensemble')),
     (('techno', 'tekno'), dict(genre='techno', instruments='electronic kick, sequenced synth bass, percussion loops, evolving synthesizer motif', production='precise rhythmic repetition, gradual filter movement, controlled sub bass and a spacious breakdown')),
     (('trance', 'psytrance'), dict(genre='trance', instruments='rolling synth bass, electronic kick, layered arpeggiators, atmospheric pads, melodic lead synth', production='long tension build, open breakdown, uplifting melodic return and a firm dance pulse')),
@@ -100,16 +100,118 @@ def resolve_input_defaults(data):
     return result
 
 
+# Instrument families a person can exclude ("davulsuz", "piyano olmasın", "no drums").
+# key, words people write, pattern that recognises the instrument in generated text.
+FAMILIES = (
+    ('bass guitar', ('bas gitar', 'elektrik bas', 'bass guitar', 'electric bass'),
+     r'(?:electric|fretless|picked|flatwound|melodic|warm|rounded)\s+(?:electric\s+)?bass\b|bass guitar|fretless'),
+    ('double bass', ('kontrbas', 'kontrabas', 'contrabass', 'double bass', 'upright bass', 'akustik bas'),
+     r'upright bass|double bass|contrabass|acoustic bass'),
+    ('bass', ('bas', 'bass'), r'\bbass\b|\bbass\w*'),
+    ('guitar', ('gitar', 'guitar'), r'(?<!bass )guitar\w*'),
+    ('drum', ('davul', 'bateri', 'drums', 'drum'),
+     r'drum\w*|davul|breakbeat\w*|dembow|\bkick\b|\bsnare\b|hi-?hats?|\bclaps?\b'),
+    ('percussion', ('perküsyon', 'perkusyon', 'percussion'), r'percussion|darbuka|shaker|conga\w*|tambourine'),
+    ('piano', ('piyano', 'piano'), r'piano|rhodes'),
+    ('string', ('yaylı', 'yayli', 'strings', 'string'), r'string\w*|violin|viola|cello|bowed'),
+    ('violin', ('keman', 'violin'), r'violin'),
+    ('cello', ('çello', 'cello'), r'cello'),
+    ('saxophone', ('saksafon', 'saxophone', 'sax'), r'saxophone|\bsax\b'),
+    ('trumpet', ('trompet', 'trumpet'), r'trumpet'),
+    ('brass', ('nefesli', 'brass'), r'brass|trumpet|trombone|horn'),
+    ('flute', ('flüt', 'flut', 'flute'), r'flute'),
+    ('synth', ('synth', 'sentezleyici', 'synthesizer'), r'synth\w*'),
+    ('organ', ('org', 'organ', 'hammond'), r'organ\b|hammond'),
+    ('accordion', ('akordeon', 'accordion'), r'accordion'),
+    ('harp', ('arp', 'harp'), r'\bharp\b'),
+    ('clarinet', ('klarnet', 'clarinet'), r'clarinet'),
+    ('oud', ('ud', 'oud'), r'\boud\b'),
+    ('ney', ('ney',), r'\bney\b'),
+    ('baglama', ('bağlama', 'baglama', 'saz'), r'bağlama|baglama|\bsaz\b|cura'),
+    ('kemenche', ('kemençe', 'kemence'), r'kemenche'),
+    ('zurna', ('zurna',), r'zurna'),
+)
+_FAMILY_PATTERN = {key: re.compile(pattern, re.I) for key, _aliases, pattern in FAMILIES}
+_ALIAS_ORDER = sorted(((alias, key) for key, aliases, _p in FAMILIES for alias in aliases),
+                      key=lambda item: -len(item[0]))
+_WORD_SUFFIX = r'(?:lar|ler|ları|leri|ın|in|un|ün|ı|i|u|ü|yı|yi|yu|yü)?'
+_SIZ = r'(?:lar|ler)?(?:sız|siz|suz|süz)'
+_TURKISH_NO = (r'(?:olmasın|olmasını|olmadan|olmaksızın|olmayacak|istemiyorum|istemiyoruz|istemem|yok|'
+               r'kullanma|kullanmasın|çalma|çalmasın|bulunmasın|koyma|katma|hariç|dışında)')
+_POSITIVE_BREAK = re.compile(r'(?<!\w)(?:olsun|olacak|istiyorum|çalsın|kullan|ekle|katıl|ile birlikte)(?!\w)')
+_ENGLISH_NO = re.compile(r'(?<!\w)(?:no|without|avoid|exclude|skip|minus)\s+(.{0,70}?)(?=[.,;!?\n]|\bbut\b|\bwith\b|\bplus\b|\bjust\b|$)')
+
+
+def _families_in(span, blanking=True):
+    """Families written in a span; longer names win so "bas gitar" is not just "gitar"."""
+    found = []
+    for alias, key in _ALIAS_ORDER:
+        pattern = r'(?<!\w)' + r'\s+'.join(re.escape(part) for part in alias.split()) + r'\w{0,6}'
+        match = re.search(pattern, span)
+        if match:
+            if key not in found:
+                found.append(key)
+            span = span[:match.start()] + ' ' * (match.end() - match.start()) + span[match.end():]
+    return found
+
+
 def forbidden_instruments(brief):
-    text = brief.casefold()
+    """Instrument families the brief asks to leave out, in Turkish or English."""
+    text = ' '.join(str(brief).casefold().split())
     blocked = []
-    for aliases, canonical in [(('gitar', 'guitar'), 'guitar'), (('davul', 'bateri', 'drum'), 'drum'),
-                               (('piyano', 'piano'), 'piano'), (('yaylı', 'strings'), 'string')]:
-        for alias in aliases:
-            if re.search(r'(?:no |without )' + re.escape(alias), text) or re.search(re.escape(alias) + r'(?:sız|siz|\w*\s+(?:olmasın|istemiyorum|olmadan))', text):
-                blocked.append(canonical)
-                break
+    def add(keys):
+        for key in keys:
+            if key not in blocked:
+                blocked.append(key)
+    # davulsuz, piyanosuz, gitarlarsız, drumless
+    for alias, key in _ALIAS_ORDER:
+        pattern = r'(?<!\w)' + r'\s+'.join(re.escape(part) for part in alias.split()) + _SIZ + r'(?!\w)'
+        if re.search(pattern, text):
+            add([key])
+        if re.search(r'(?<!\w)' + re.escape(alias) + r'less(?!\w)', text):
+            add([key])
+    # "davul olmasın", "keman olmadan", "davul ve bas gitar istemiyorum"
+    for marker in re.finditer(r'(?<!\w)(?:hiç\s+|kesinlikle\s+|asla\s+)?' + _TURKISH_NO + r'(?!\w)', text):
+        before = text[:marker.start()]
+        start = max([m.end() for m in re.finditer(r'[.,;!?:\n]', before)] + [m.end() for m in _POSITIVE_BREAK.finditer(before)] + [0])
+        add(_families_in(before[start:]))
+    # "no drums", "without drums or bass"
+    for match in _ENGLISH_NO.finditer(text):
+        add(_families_in(match.group(1)))
+    # A specific exclusion already covers its broader sibling written the same way.
+    if 'bass' in blocked and ('bass guitar' in blocked or 'double bass' in blocked):
+        blocked = [key for key in blocked if key != 'bass']
     return blocked
+
+
+def is_blocked(text, keys):
+    return any(_FAMILY_PATTERN[key].search(text) for key in keys if key in _FAMILY_PATTERN)
+
+
+def filter_instruments(instruments, keys):
+    """Drop instrument items that belong to an excluded family."""
+    if not keys:
+        return instruments
+    items = [item.strip() for item in str(instruments).split(',') if item.strip()]
+    return ', '.join(item for item in items if not is_blocked(item, keys))
+
+
+def scrub_excluded(text, keys, separator=';'):
+    """Remove clauses naming an excluded instrument from generated style or section text."""
+    if not keys or not text:
+        return text
+    parts = [part.strip() for part in re.split(r'\s*' + re.escape(separator) + r'\s*', text)]
+    kept = []
+    for part in parts:
+        if not part:
+            continue
+        if separator == ';' and ',' in part:
+            pieces = [piece.strip() for piece in part.split(',') if piece.strip()]
+            pieces = [piece for piece in pieces if not is_blocked(piece, keys)]
+            part = ', '.join(pieces)
+        if part and not is_blocked(part, keys):
+            kept.append(part)
+    return (separator + ' ').join(kept)
 
 
 def mood_direction(brief):

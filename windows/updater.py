@@ -9,7 +9,7 @@ import re
 import urllib.request
 from urllib.parse import urlsplit
 
-FEED = 'https://www.thendisch.com/updates/windows.json'
+FEED = 'https://www.melodex.org/updates/windows.json'
 MAX_INSTALLER = 600 * 1024 * 1024
 
 

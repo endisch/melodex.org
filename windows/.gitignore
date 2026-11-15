@@ -1,4 +1,6 @@
-assets/
+assets/*
+!assets/letters/
+!assets/letter-metrics.json
 desktop_ui/
 ffmpeg/
 __pycache__/

@@ -1,4 +1,5 @@
 """Melodex title bar and system-assisted dragging/resizing, without OS trim."""
+import json
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, QPoint, QRectF, Qt
@@ -7,9 +8,9 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QToolButton
 
 PALETTES = {
-    'Stüdyo': dict(bg='#f6f5fa', panel='#ffffff', text='#292638', muted='#736d82', line='#e8e5f0', soft='#eeebfa', accent='#6753dc'),
-    'Akış': dict(bg='#15171c', panel='#1e2128', text='#f3f1f6', muted='#b0aaba', line='#363943', soft='#3a2c32', accent='#f4a389'),
-    'İmza': dict(bg='#f5f2e9', panel='#fffdf7', text='#263c33', muted='#68776b', line='#dedfd0', soft='#e8ede1', accent='#35634f'),
+    'Stüdyo': dict(bg='#090B0E', panel='#12161B', text='#F5F0EB', muted='#A8A09A', line='#23282F', soft='#2A1A17', accent='#FF543B'),
+    'Akış': dict(bg='#F6F0E9', panel='#FFFBF7', text='#1D1411', muted='#6C5E56', line='#E4D9CE', soft='#FBE5DC', accent='#E8432A'),
+    'İmza': dict(bg='#0F0A0B', panel='#1B1315', text='#F8EEE3', muted='#B4A397', line='#33282A', soft='#2C2014', accent='#F0A24B'),
 }
 
 
@@ -68,7 +69,7 @@ class TitleBar(QFrame):
         self.logo.setFixedSize(29, 29)
         self.logo.setPixmap(QPixmap(str(self.assets / 'windows/assets/symbol.png')).scaled(29, 29, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         self.wordmark = QLabel()
-        self.wordmark.setFixedSize(117, 26)
+        self.wordmark.setFixedSize(80, 30)
         self.wordmark.setAccessibleName('Melodex')
         row.addWidget(self.logo)
         row.addWidget(self.wordmark)
@@ -126,6 +127,25 @@ class TitleBar(QFrame):
         self.project.setText(self.project.fontMetrics().elidedText(title, Qt.ElideRight, 185))
         self.project.setToolTip(title)
 
+    def wordmark_pixmap(self, color):
+        """'melodex' yazısını yerel açılışla aynı harf görsellerinden çizer ve tema rengine boyar."""
+        folder = self.assets / 'windows/assets'
+        metrics = json.loads((folder / 'letter-metrics.json').read_text(encoding='utf-8'))[:7]
+        scale = 30 / metrics[0]['height']
+        ratio = 2
+        logo = QPixmap(80 * ratio, 30 * ratio)
+        logo.setDevicePixelRatio(ratio)
+        logo.fill(Qt.transparent)
+        painter = QPainter(logo)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        for index, metric in enumerate(metrics):
+            letter = QPixmap(str(folder / 'letters' / f'{index}.png'))
+            painter.drawPixmap(QRectF(metric['x'] * scale, 0, letter.width() * scale, letter.height() * scale), letter, QRectF(letter.rect()))
+        painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
+        painter.fillRect(QRectF(0, 0, 80, 30), QColor(color))
+        painter.end()
+        return logo
+
     def set_theme(self, theme):
         if theme not in PALETTES or theme == self.theme:
             return
@@ -148,14 +168,7 @@ class TitleBar(QFrame):
             QComboBox::drop-down{{border:0;width:18px}}
             QStatusBar{{background:{p['panel']};color:{p['muted']};border-top:1px solid {p['line']};font:11px "Segoe UI"}}
         ''')
-        source = (self.assets / ('desktop_ui' if (self.assets / 'desktop_ui').is_dir() else 'windows/desktop_ui') / 'ui/assets/melodex-wordmark.svg').read_text(encoding='utf-8')
-        source = source.replace('fill="#292335"', f'fill="{p["text"]}"')
-        logo = QPixmap(117, 26)
-        logo.fill(Qt.transparent)
-        painter = QPainter(logo)
-        QSvgRenderer(QByteArray(source.encode())).render(painter)
-        painter.end()
-        self.wordmark.setPixmap(logo)
+        self.wordmark.setPixmap(self.wordmark_pixmap(p['text']))
         self.theme_picker.blockSignals(True)
         self.theme_picker.setCurrentText(theme)
         self.theme_picker.blockSignals(False)
