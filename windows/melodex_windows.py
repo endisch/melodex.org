@@ -23,7 +23,7 @@ if not getattr(sys, 'frozen', False):
 from project_store import atomic_write, read_project, save_project
 from window_chrome import TitleBar, ResizeFrame, icon
 
-VERSION = '2.0.0'
+VERSION = '2.1.0'
 PRODUCT = 'Melodex'
 
 
@@ -335,6 +335,7 @@ def main():
             self.closing = False
             self.initialized = False
             self.pending_update = None
+            self.restart_after_update = False
             self.checking_update = False
             self.update_signals = UpdateSignals(self)
             self.update_signals.finished.connect(self.update_checked)
@@ -494,7 +495,10 @@ def main():
 
         def check_updates(self, manual=False):
             if self.pending_update:
-                self.statusBar().showMessage('Yeni sürüm indirildi. Uygulamayı kapattığında kurulacak. Kaydettiğin projeler korunur.')
+                if manual:
+                    self.offer_update()
+                else:
+                    self.statusBar().showMessage('Yeni sürüm indirildi. Uygulamayı kapattığında kurulacak. Kaydettiğin projeler korunur.')
                 return
             if self.checking_update:
                 return
@@ -512,6 +516,29 @@ def main():
                     self.update_signals.finished.emit({'ok': False})
             threading.Thread(target=worker, name='Melodex-updates', daemon=True).start()
 
+        def offer_update(self):
+            from updater import release_notes
+            installer, payload = self.pending_update
+            text = f"Melodex {payload['version']} indirildi ve doğrulandı."
+            notes = release_notes(payload)
+            if notes:
+                text += f'\n\n{notes}'
+            text += '\n\nŞimdi yeniden başlatırsan kurulum birkaç saniye sürer ve Melodex kendiliğinden açılır. Sonra dersen uygulamayı kapattığında kurulur. Kaydettiğin projeler korunur.'
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Information)
+            box.setWindowTitle('Melodex güncellemesi')
+            box.setText(text)
+            now = box.addButton('Şimdi yeniden başlat', QMessageBox.AcceptRole)
+            box.addButton('Sonra', QMessageBox.RejectRole)
+            box.exec()
+            if box.clickedButton() is now:
+                self.confirm_then(self.restart_to_update)
+
+        def restart_to_update(self):
+            self.restart_after_update = True
+            self.closing = True
+            self.close()
+
         def update_progress(self, progress):
             if progress.get('state') == 'downloading':
                 percent = min(100, int(progress['received'] * 100 / progress['size']))
@@ -528,7 +555,7 @@ def main():
             elif result.get('update'):
                 self.pending_update = result['update']
                 self.title_bar.update_button.setText('Güncelleme hazır')
-                self.title_bar.update_button.setToolTip('Uygulamayı kapattığında yeni sürüm kurulacak')
+                self.title_bar.update_button.setToolTip('Notları görmek ve şimdi yeniden başlatmak için tıkla. Tıklamazsan uygulamayı kapattığında kurulur')
                 self.statusBar().showMessage('Yeni Melodex sürümü hazır. Uygulamayı kapattığında kurulacak. Projelerin korunur.')
             else:
                 self.title_bar.update_button.setText('Güncel')
@@ -811,13 +838,13 @@ def main():
     backend.close()
     instance.unlock()
     if window.pending_update and not args.self_test:
-        from updater import verified_file
+        from updater import installer_arguments, verified_file
         installer,payload=window.pending_update
         if verified_file(installer,payload):
             import subprocess
             import ctypes
             ctypes.windll.kernel32.SetDllDirectoryW(None)
-            subprocess.Popen([str(installer),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-'],cwd=str(installer.parent),creationflags=0x08000000)
+            subprocess.Popen([str(installer),*installer_arguments(window.restart_after_update)],cwd=str(installer.parent),creationflags=0x08000000)
     return code
 
 

@@ -7,8 +7,8 @@
 [Setup]
 AppId={{A1502D25-15A7-4E72-A4B9-91E497F7E856}
 AppName=Melodex
-AppVersion=2.0.0
-AppVerName=Melodex 2.0.0
+AppVersion=2.1.0
+AppVerName=Melodex 2.1.0
 AppPublisher=Melodex
 AppPublisherURL=https://www.melodex.org
 AppSupportURL=https://www.melodex.org
@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir={#ReleaseDir}
-OutputBaseFilename=Melodex-Setup-2.0.0-x64
+OutputBaseFilename=Melodex-Setup-2.1.0-x64
 SetupIconFile=assets\melodex.ico
 UninstallDisplayIcon={app}\Melodex.exe
 WizardStyle=modern dark includetitlebar
@@ -42,7 +42,7 @@ Uninstallable=yes
 CloseApplications=yes
 RestartApplications=no
 SetupMutex=MelodexSetup1
-VersionInfoVersion=2.0.0.0
+VersionInfoVersion=2.1.0.0
 VersionInfoProductName=Melodex
 [Languages]
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
@@ -65,7 +65,13 @@ Name: "{group}\Melodex"; Filename: "{app}\Melodex.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\Melodex"; Filename: "{app}\Melodex.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 [Run]
 Filename: "{app}\Melodex.exe"; Description: "Melodex’i aç"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Melodex.exe"; Flags: nowait; Check: RelaunchRequested
 [Code]
+function RelaunchRequested: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
 function SetTimer(hWnd: HWND; nIDEvent: UINT_PTR; uElapse: UINT; lpTimerFunc: NativeInt): UINT_PTR;
 external 'SetTimer@user32.dll stdcall';
 function KillTimer(hWnd: HWND; nIDEvent: UINT_PTR): Boolean;

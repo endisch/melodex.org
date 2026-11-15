@@ -34,7 +34,28 @@ def verify_manifest(document, public_key):
         raise ValueError('Güncellemenin kaynağı doğrulanamadı.')
     if not isinstance(payload['size'], int) or not 1_000_000 <= payload['size'] <= MAX_INSTALLER:
         raise ValueError('Güncelleme boyutu geçerli değil.')
+    notes = payload.get('notes', '')
+    if not isinstance(notes, str) or len(notes) > 2000:
+        raise ValueError('Sürüm notları geçerli değil.')
     return payload
+
+
+def release_notes(payload, limit=600):
+    """Plain-text notes from a verified payload, trimmed for a dialog."""
+    notes = payload.get('notes', '') if isinstance(payload, dict) else ''
+    if not isinstance(notes, str):
+        return ''
+    lines = [line.rstrip() for line in notes.replace('\r', '').split('\n')]
+    text = re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + '…'
+
+
+def installer_arguments(relaunch=False):
+    """Silent per-user install; /RELAUNCH=1 makes the new setup start Melodex afterwards."""
+    arguments = ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-']
+    if relaunch:
+        arguments.append('/RELAUNCH=1')
+    return arguments
 
 
 def verified_file(path, payload):

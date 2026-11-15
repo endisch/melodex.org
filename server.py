@@ -163,7 +163,7 @@ def download_windows():
 
 @app.get('/api/health')
 def health():
-    return jsonify(ok=True, application='melodex', version='2.0.0')
+    return jsonify(ok=True, application='melodex', version='2.1.0')
 
 
 @app.get('/')
