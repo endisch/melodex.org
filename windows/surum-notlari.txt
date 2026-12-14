@@ -1,3 +1,10 @@
-Şimdi yeniden başlat ve sürüm notları
+Daha ayrıntılı şarkı ayarları ve kolay güncelleme
 
-Güncelleme hazır olduğunda neler değiştiğini görürsün ve istersen "Şimdi yeniden başlat" ile hemen kurarsın; Melodex kurulum bitince kendiliğinden açılır. "Sonra" dersen güncelleme, Melodex'i kapattığında sessizce kurulur.
+Yenilikler
+• Bölüm planı: giriş, kıta, nakarat, köprü ve çıkışın enerjisini tek tek ayarla.
+• Makam, usul ve vokal tasarımı: Hüseyni, Hicaz gibi bir makam seç; Düyek, Curcuna gibi usulleri tek dokunuşla uygula; vokalin sesini, tınısını, süslemesini ve arka vokalini belirle.
+• Profiller ve füzyon oranı: ayarlarını isimle kaydet. İki tarzı karıştırırken hangisinin ne kadar öne çıkacağını sen seç.
+• Deneme günlüğü: hazırladığın her aranjman kaydolur. Yıldızla, iki deneme arasındaki farkı gör, beğendiğin ayarlara geri dön.
+• Güncelleme hazır olduğunda neler değiştiğini görürsün. "Şimdi yeniden başlat" ile hemen kurar, "Sonra" dersen Melodex'i kapattığında sessizce kurdurursun.
+
+Makam ve vokal seçimleri Suno'ya ipucu olarak gider; Suno her zaman birebir uymayabilir. Hepsi isteğe bağlıdır, dokunmazsan Melodex eskisi gibi çalışır.

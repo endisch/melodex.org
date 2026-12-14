@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+import craft_options
 from audio_engine import RHYTHMS, SAMPLE_RATE, analyze, make_drums, parse_steps, read_audio, render_reference, save_wav, resample_audio
 from arrangement_engine import build_creative_plan
 from creative_assistant import expand_brief
@@ -35,12 +36,12 @@ def _sounddevice():
     return sounddevice
 
 
-def compose_genre(primary, fusion=""):
+def compose_genre(primary, fusion="", ratio=None):
     primary = str(primary or "").strip() or "contemporary pop"
     fusion = str(fusion or "").strip()
     if not fusion or fusion.casefold() in primary.casefold():
         return primary
-    return f"{primary}; controlled fusion with {fusion}; preserve the primary genre identity"
+    return craft_options.fusion_genre(primary, fusion, ratio)
 
 
 def load_presets() -> dict:
@@ -81,7 +82,7 @@ class ReferenceAPI:
 
     def bootstrap(self):
         return {"ok": True, "presets": self.presets, "output_dir": str(self.output_dir),
-                "instrument_groups": instrument_catalog_public()}
+                "instrument_groups": instrument_catalog_public(), "craft": craft_options.public_catalog()}
 
     def choose_audio(self):
         try:
@@ -312,7 +313,7 @@ class ReferenceAPI:
                     instruments, notes = apply_instrument_choice(
                         instruments, use, only, excluded_for_choice(str(data.get("brief", "")), use, avoid, only))
             if str(data.get("genre", "")).strip():
-                genre = compose_genre(data.get("genre"), data.get("fusion_genre"))
+                genre = compose_genre(data.get("genre"), data.get("fusion_genre"), craft_options.normalize(data)["fusion_ratio"])
             lyrics = str(data.get("lyrics", ""))
             source_bpm = self.detected_bpm if self.audio is not None else None
             if source_bpm is None and self.audio is not None:
@@ -375,8 +376,9 @@ class ReferenceAPI:
             if not automatic and (use or avoid):
                 listed, resolved["instrument_notes"] = apply_instrument_choice(str(data.get("instruments", "")), use, only, excluded)
                 resolved["instruments"] = listed
+            craft = craft_options.normalize(data)
             if str(data.get("genre", "")).strip():
-                resolved["genre"] = compose_genre(data.get("genre"), data.get("fusion_genre"))
+                resolved["genre"] = compose_genre(data.get("genre"), data.get("fusion_genre"), craft["fusion_ratio"])
 
             vocal_choice = str(data.get("vocal_choice", ""))
             vocal_map = {"Kadın vokal": "expressive female lead vocal", "Erkek vokal": "warm expressive male lead vocal", "Enstrümantal": "instrumental, no vocals"}
@@ -385,6 +387,7 @@ class ReferenceAPI:
                 if vocal_choice == "Enstrümantal":
                     resolved["vocal_character"] = "instrumental lead phrasing"
                     resolved["vocal_delivery"] = "no sung vocals"
+            resolved["vocals"] = craft_options.vocals_with_design(str(resolved.get("vocals", data.get("vocals", ""))), craft)
 
             selected_arrangement = str(data.get("arrangement_plan", "")).strip()
             selected_traffic = str(data.get("song_traffic", "")).strip()
@@ -415,6 +418,7 @@ class ReferenceAPI:
                 meter_override=str(data.get("selected_meter", "")) if samples is not None else "",
                 brief=brief, include_gear=bool(data.get("include_gear", False)),
                 excluded=excluded, only_selected=only,
+                tradition=craft_options.tradition_text(craft), section_energy=craft["section_energy"] or None,
             )
             resolved.update(target_bpm=target_bpm, rhythm=rhythm)
             wav = None

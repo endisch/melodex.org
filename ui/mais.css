@@ -372,3 +372,58 @@ input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent)}
   .mx-intro-drop{display:none}
   .mx-intro-mark,.mx-intro-word,.mx-intro-tagline{opacity:1;transform:none;filter:none}
 }
+
+/* ───────── Melodex 2.1: ayrıntılı ayarlar, günlük ve Yenilikler ───────── */
+.mx-craft .mx-field-title:first-child{margin-top:4px}
+.mx-craft-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 26px}
+.mx-craft-slider{padding:6px 0 4px}
+.mx-craft-slider .mx-slider-title{margin-bottom:2px}
+.mx-craft-slider .mx-slider-title label{font-size:14px}
+.mx-craft-slider .mx-slider-title output{font-size:13px;font-weight:500;text-align:right}
+.mx-craft-slider.mx-unset .mx-slider-title output{color:var(--faint)}
+.mx-craft-slider.mx-unset input[type="range"]{opacity:.5}
+.mx-craft-slider.mx-disabled{opacity:.5}
+.mx-craft-slider .mx-quiet{min-height:28px;padding:0 10px;font-size:12px}
+.mx-craft-slider .mx-quiet.mx-off{visibility:hidden}
+.mx-craft-note{margin-top:8px;color:var(--faint)}
+.mx-craft-save{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mx-craft-input{flex:1 1 200px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);background:var(--field);color:var(--text)}
+.mx-craft-input:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.mx-craft .mx-actions{margin-top:16px}
+.mx-profile-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mx-profile{display:inline-flex;align-items:center;gap:2px}
+.mx-profile .mx-chip{padding-right:12px;border-top-right-radius:0;border-bottom-right-radius:0}
+.mx-profile-del{width:34px;min-height:38px;border:1px solid var(--line-2);border-left:0;border-radius:0 99px 99px 0;background:var(--glass);color:var(--muted);font:500 18px/1 'Space Grotesk',sans-serif;cursor:pointer}
+.mx-profile-del:hover{color:var(--text);border-color:var(--accent-2)}
+
+.mx-journal{margin-top:16px}
+.mx-journal-list{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.mx-journal-item{padding:14px 0;border-bottom:1px solid var(--line)}
+.mx-journal-item:last-child{border-bottom:0}
+.mx-journal-top{display:flex;align-items:flex-start;gap:12px}
+.mx-journal-top b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.mx-star{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+.mx-star[aria-pressed="true"]{color:var(--accent-3);border-color:var(--accent-2);background:var(--grad-soft)}
+.mx-journal-item .mx-actions{margin-top:6px;gap:2px}
+.mx-journal-item .mx-quiet{min-height:30px;padding:0 10px;font-size:12.5px}
+.mx-journal-diff{margin:8px 0 0;padding:12px 16px;list-style:none;border-radius:18px;background:var(--field);font-size:13px;color:var(--muted)}
+.mx-journal-diff li+li{margin-top:5px}
+.mx-journal-foot{margin-top:12px;padding-top:6px;border-top:1px solid var(--line)}
+
+.mx-hero-note{margin-top:18px}
+.mx-whatsnew-open{min-height:40px;padding:0 18px}
+.mx-whatsnew-open svg{width:16px;height:16px}
+.mx-new-badge{padding:3px 8px;border-radius:99px;background:var(--grad);color:var(--on-accent);font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.mx-new-badge[hidden]{display:none}
+.mx-whatsnew{width:min(640px,calc(100vw - 28px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--glass-edge);border-radius:32px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);overflow:auto}
+.mx-whatsnew::backdrop{background:rgba(5,6,8,.68);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mx-whatsnew-card{padding:clamp(24px,4vw,40px)}
+.mx-whatsnew-card h2{margin-top:18px;font:500 clamp(30px,5vw,42px)/1.05 'Cormorant Garamond',serif;letter-spacing:-.01em;text-wrap:balance}
+.mx-whatsnew-card>.mx-small{margin-top:12px}
+.mx-whatsnew-list{list-style:none;margin:24px 0 18px;padding:0;display:grid;gap:12px;counter-reset:wn}
+.mx-whatsnew-list li{position:relative;padding:16px 18px 16px 58px;border-radius:22px;border:1px solid var(--line);background:var(--field);counter-increment:wn}
+.mx-whatsnew-list li::before{content:counter(wn);position:absolute;left:16px;top:16px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--grad);color:var(--on-accent);font:600 13px/1 'JetBrains Mono',monospace}
+.mx-whatsnew-list b{display:block;font-size:15.5px;font-weight:600}
+.mx-whatsnew-list span{display:block;margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.mx-whatsnew-card .mx-actions{margin-top:22px}
+@media (max-width:760px){.mx-craft-grid{grid-template-columns:1fr}.mx-journal-list{max-height:none}}

@@ -20,6 +20,7 @@ from flask import Flask, g, jsonify, redirect, request, send_file, send_from_dir
 from werkzeug.exceptions import HTTPException
 
 from audio_engine import SAMPLE_RATE, analyze, make_drums, read_audio, render_reference, resample_audio
+import craft_options
 from desktop import MAX_AUDIO_SECONDS, MAX_FILE_BYTES, ReferenceAPI
 from music_direction import instrument_catalog_public
 
@@ -253,7 +254,7 @@ def api_action(action):
             return jsonify(ok=True, presets=api.presets, hosted=HOSTED,
                            genres=json.loads((ROOT/'ui/genres.json').read_text(encoding='utf-8')),
                            genre_groups=json.loads((ROOT/'ui/genre-catalogue.json').read_text(encoding='utf-8')),
-                           instrument_groups=instrument_catalog_public(),
+                           instrument_groups=instrument_catalog_public(), craft=craft_options.public_catalog(),
                            max_file_bytes=MAX_FILE_BYTES, max_audio_seconds=MAX_AUDIO_SECONDS)
         if action == 'clear_audio':
             result = api.clear_audio()

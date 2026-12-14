@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from craft_options import dynamics_text, energy_phrase
 from sliders import recommend_sliders, recommend_slider_plan
 from music_direction import forbidden_instruments, filter_instruments, scrub_excluded, is_blocked
 
@@ -393,12 +394,17 @@ def scrub_excluded_tag(line: str, excluded) -> str:
     return f"[{head}: {cleaned}]" if cleaned else f"[{head}]"
 
 
+def _with_energy(details: str, kind: str, section_energy) -> str:
+    value = (section_energy or {}).get(kind)
+    return details if value is None else f"{details}; {energy_phrase(value)}"
+
+
 def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
                         arrangement: str = "", line_cues: bool = True,
                         compact: bool = False, meter_cue: str = "",
                         song_traffic: str = "", instruments: str = "",
                         rhythm: str = "", bpm: int = 0, mood: str = "",
-                        production: str = "", genre: str = "") -> str:
+                        production: str = "", genre: str = "", section_energy=None) -> str:
     """Insert section and performance cues while preserving each lyric line exactly."""
     raw = lyrics.strip()
     if not raw:
@@ -420,7 +426,7 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
                                and section_kind(lines[0]) == "intro" for lines in stanza_lines):
         intro_detail = _section_detail("intro", vocal_character, vocal_delivery, instrument_cues,
                                        rhythm, bpm, mood, arrangement, 0, family)
-        out.extend((f"[Intro: {intro_detail}]", ""))
+        out.extend((f"[Intro: {_with_energy(intro_detail, 'intro', section_energy)}]", ""))
     verse_count = 0
     chorus_count = 0
     for stanza_index, lines in enumerate(stanza_lines):
@@ -450,7 +456,7 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
         else:
             details = _section_detail(kind, vocal_character, vocal_delivery, instrument_cues,
                                       rhythm, bpm, mood, arrangement, stanza_index, family)
-        out.append(f"[{_heading_text(heading)}: {details}]")
+        out.append(f"[{_heading_text(heading)}: {_with_energy(details, kind, section_energy)}]")
         for index, line in enumerate(lyric_lines):
             if line_cues and not compact and index == max(2, len(lyric_lines) // 2) and not line.lstrip().startswith("["):
                 cue_index = (stanza_index + 2) % len(instrument_cues) if instrument_cues else 0
@@ -463,7 +469,7 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
     if not compact:
         outro_detail = _section_detail("outro", vocal_character, vocal_delivery, instrument_cues,
                                        rhythm, bpm, mood, arrangement, len(stanzas), family)
-        out.extend((f"[Outro: {outro_detail}]", "[End Track]"))
+        out.extend((f"[Outro: {_with_energy(outro_detail, 'outro', section_energy)}]", "[End Track]"))
     return "\n".join(out).strip()
 
 
@@ -474,7 +480,8 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
                   has_audio: bool = True, mix_chain: str = "", creativity: str = "Dengeli",
                   rhythm_reference: bool = False, song_traffic: str = "",
                   meter_override: str = "", brief: str = "", include_gear: bool = False,
-                  excluded=None, only_selected: bool = False) -> dict:
+                  excluded=None, only_selected: bool = False,
+                  tradition: str = "", section_energy=None) -> dict:
     genre, instruments, mood, vocals, production, extra = (
         studio_safe(value) for value in (genre, instruments, mood, vocals, production, extra)
     )
@@ -511,11 +518,12 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
     rhythm_block = '; '.join(x for x in (f'{bpm} BPM', meter_style, rhythm_prompt, mood) if clean(x))
     specific_character = vocal_character.replace('focused midrange, natural breath texture, stable pitch center', '').strip(' ,;')
     vocal_block = 'Instrumental performance with a clear lead motif' if instrumental else '; '.join(x for x in (vocals, specific_character, vocal_delivery) if clean(x))
-    parts = [(genre, 145), (rhythm_block, 190),
+    parts = [(genre, 145), (clean(tradition), 110), (rhythm_block, 190),
              ('Instruments: ' + instruments, 230), (vocal_block, 175),
              ('Arrangement: ' + arrangement if clean(arrangement) else '', 190),
              ('Production: ' + production if clean(production) else '', 160),
-             ('Song form: ' + clean(song_traffic) if clean(song_traffic) else '', 160)]
+             ('Song form: ' + clean(song_traffic) if clean(song_traffic) else '', 160),
+             (dynamics_text(section_energy or {}), 100)]
     if include_gear:
         parts.append(('Recording detail: ' + clean(gear) + '; ' + mix_chain, 130))
     direction = clean(extra).removeprefix('Creative direction: ')
@@ -525,12 +533,12 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
     structured = build_lyrics_prompt(lyrics, vocal_character, vocal_delivery, arrangement, line_cues,
                                      meter_cue=meter_cue, song_traffic=song_traffic,
                                      instruments=instruments, rhythm=rhythm_prompt, bpm=bpm,
-                                     mood=mood, production=production, genre=genre)
+                                     mood=mood, production=production, genre=genre, section_energy=section_energy)
     if len(structured) > LYRICS_LIMIT:
         structured = build_lyrics_prompt(lyrics, vocal_character, vocal_delivery, compact=True,
                                          meter_cue=meter_cue, song_traffic=song_traffic,
                                          instruments=instruments, rhythm=rhythm_prompt, bpm=bpm,
-                                         mood=mood, production=production, genre=genre)
+                                         mood=mood, production=production, genre=genre, section_energy=section_energy)
     if excluded:
         structured = "\n".join(scrub_excluded_tag(line, excluded) for line in structured.splitlines())
         structured = re.sub(r"\n{3,}", "\n\n", structured)

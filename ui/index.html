@@ -8,7 +8,7 @@
 <title>Melodex Aranjman Stüdyosu</title>
 <link rel="icon" type="image/svg+xml" href="/assets/melodex-sembol.svg">
 <link rel="stylesheet" href="/fonts.css?v=2.0.0">
-<link rel="stylesheet" href="/mais.css?v=2.0.0">
+<link rel="stylesheet" href="/mais.css?v=2.1.0">
 </head>
 <body>
 <div id="melodex-designs" aria-label="Melodex aranjman stüdyosu" data-previous-label="Önceki tasarım" data-next-label="Sonraki tasarım">
@@ -32,6 +32,7 @@
           <h1>Aklındaki şarkıyı <span>birlikte şekillendirelim</span></h1>
           <p class="mx-sub">Bir fikirle başla. Tarzını ve nasıl duyulmasını istediğini anlat; enstrümanları, şarkı akışını ve Suno metnini birlikte hazırlayalım.</p>
           <div class="mx-app-download"><a class="mx-download-button" href="/download/windows" data-windows-download><i data-lucide="download" aria-hidden="true"></i><span>Windows için indir</span></a><span class="mx-download-note">Windows 10 ve 11 için<br>64 bit masaüstü uygulaması</span></div>
+          <div class="mx-hero-note"><button type="button" class="mx-secondary mx-whatsnew-open" data-whatsnew-open><i data-lucide="sparkles" aria-hidden="true"></i><span>Yenilikler</span><span class="mx-new-badge" data-whatsnew-badge hidden>Yeni</span></button></div>
           <div class="mx-hero-ornament" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         </section>
 
@@ -84,6 +85,10 @@
               <div class="mx-field-title"><label for="studio-fusion">İkinci tarz isteğe bağlı</label></div><select id="studio-fusion" data-fusion><option value="">Füzyon kullanma</option></select>
             </details>
 
+            <details class="mx-advanced mx-craft" data-craft><summary><span>Daha ayrıntılı ayarlar</span><span class="mx-small">Makam, usul, vokal, bölüm enerjisi</span></summary>
+              <div data-craft-body></div>
+            </details>
+
             <div class="mx-bottom"><button type="button" class="mx-primary mx-create" data-generate><span>Aranjman önerilerini hazırla</span><i data-lucide="arrow-right" aria-hidden="true"></i></button><span class="mx-small">Üç farklı yaklaşımı karşılaştırıp sana uygun olanı seçebilirsin.</span></div>
             <p class="mx-feedback" data-feedback aria-live="polite"></p>
           </section>
@@ -106,6 +111,10 @@
               <div class="mx-summary-line"><span>Enstrüman</span><b data-summary-instruments>Öneriye göre</b></div>
               <p class="mx-summary-note">Bunlar başlangıç ayarları. Aranjmanı seçtikten sonra ayrıntıları düzenleyebilirsin.</p>
             </section>
+            <section class="mx-panel mx-summary mx-journal" data-journal aria-label="Deneme günlüğü">
+              <div class="mx-summary-heading"><h2>Deneme günlüğü</h2><i data-lucide="history" aria-hidden="true"></i></div>
+              <div data-journal-body></div>
+            </section>
           </aside>
         </div>
 
@@ -120,7 +129,24 @@
 
 <script src="/assets/lucide.min.js"></script>
 <script src="/studio-audio.js?v=2.0.0"></script>
-<script src="/main.js?v=2.0.0"></script>
+<script src="/craft.js?v=2.1.0"></script>
+<script src="/main.js?v=2.1.0"></script>
+
+<dialog class="mx-whatsnew" data-whatsnew aria-labelledby="mx-whatsnew-title">
+  <form method="dialog" class="mx-whatsnew-card">
+    <div class="mx-kicker">MELODEX · YENİLİKLER</div>
+    <h2 id="mx-whatsnew-title">Şarkını artık daha ayrıntılı yönlendirebilirsin</h2>
+    <p class="mx-small">Hepsi isteğe bağlı. Dokunmazsan Melodex eskisi gibi çalışır.</p>
+    <ol class="mx-whatsnew-list">
+      <li><b>Bölüm planı</b><span>Giriş, kıta, nakarat, köprü ve çıkışın enerjisini tek tek ayarla. Nakarat yükselsin, köprü sakin kalsın.</span></li>
+      <li><b>Makam, usul ve vokal tasarımı</b><span>Hüseyni, Hicaz, Uşşak gibi bir makam seç; Düyek, Curcuna, Aksak gibi usulleri tek dokunuşla uygula. Vokalin sesini, tınısını, süslemesini ve arka vokalini belirle.</span></li>
+      <li><b>Profiller ve füzyon oranı</b><span>Beğendiğin ayarları isimle kaydet, tek dokunuşla geri çağır. İki tarzı karıştırırken hangisinin ne kadar öne çıkacağını sen seç.</span></li>
+      <li><b>Deneme günlüğü</b><span>Hazırladığın her aranjman günlüğe kaydolur. Yıldızla, iki deneme arasında neyin değiştiğini gör, beğendiğin ayarlara geri dön.</span></li>
+    </ol>
+    <p class="mx-small">Makam ve vokal seçimleri Suno’ya ipucu olarak gider; Suno her zaman birebir uymayabilir.</p>
+    <div class="mx-actions"><button class="mx-primary" type="submit" value="close">Tamam, stüdyoya dön</button></div>
+  </form>
+</dialog>
 
 <dialog class="mx-intro" data-brand-intro aria-label="Melodex açılışı">
   <div class="mx-intro-stage" aria-hidden="true">
