@@ -23,13 +23,84 @@ EXTRA_PROFILES = (
     (('ambient', 'soundscape'), dict(genre='ambient', instruments='evolving synthesizer pads, processed piano, bowed textures, sparse percussion', production='slow textural development, long spatial tails, gentle transients and an unhurried dynamic arc', instrumental_default=True)),
 )
 
+# Katalogdaki alt türler için gerçek enstrüman dizilimleri. Bunlar olmadan 80'den fazla alt tür
+# genel pop varsayılanına (davul seti + synth bas) düşüyordu; uzun ve özel takma adlar önce kazanır.
+GENRE_PROFILES = (
+    (('synthpop', 'retrowave'), dict(instruments='analog synthesizer leads and arpeggios, sequenced synth bass, drum machine, polysynth pads', production='gated-reverb drums, chorused synth layers, a tight sequenced pulse and a clear melodic hook')),
+    (('new wave',), dict(instruments='angular clean electric guitar, pulsing synth bass, bright analog synth hooks, tight drum machine', production='dry angular band interplay, bright synth hooks and a cool, tight rhythmic pulse')),
+    (('darkwave',), dict(instruments='cold analog synthesizers, chorused electric bass, post-punk drum machine, minor-key synth pads', production='cold wide reverb, brooding low register, steady mechanical pulse and gloomy minor-key melody')),
+    (('dream pop', 'shoegaze'), dict(instruments='reverb-drenched electric guitars with delay and tremolo, soft synth pads, melodic bass, understated drums', production='wide reverb wash, layered guitar texture, a slightly buried vocal and slow floating dynamics')),
+    (('indie pop', 'alternative pop', 'alt pop', 'teen pop'), dict(instruments='clean jangly electric guitar, bouncy bass, light synth layers, crisp pop drums, handclaps', production='bright intimate pop production, light handmade textures and a clear singalong hook')),
+    (('electropop', 'hyperpop'), dict(instruments='punchy synth bass, bright synth leads, programmed electronic drums, chopped vocal-sample textures', production='sleek modern electronic-pop production, tight sidechain pulse and glossy synth hooks')),
+    (('k-pop', 'j-pop'), dict(instruments='programmed dance drums, layered synthesizers, electric guitar accents, punchy bass, piano', production='glossy section-by-section production, tight stacked arrangement and a high-impact chorus')),
+    (('city pop',), dict(instruments='slap bass, glossy electric piano, funk rhythm guitar, horn stabs, tight acoustic drums', production='breezy 1980s studio polish, smooth funk-pop pocket and bright horn punctuation')),
+    (('art pop',), dict(instruments='layered synthesizers, piano, textured electric guitar, inventive percussion, strings', production='inventive layered production, unexpected harmonic turns and a theatrical dynamic arc')),
+    (('grunge',), dict(instruments='down-tuned distorted electric guitars, fuzzy electric bass, heavy acoustic drums', production='raw heavy guitar sound, pronounced quiet-to-loud dynamic shifts and gritty live-room energy')),
+    (('britpop',), dict(instruments='jangly electric guitars, acoustic guitar, melodic bass, driving acoustic drums, piano', production='bright guitar-led band sound, mid-tempo swagger and a big singalong chorus')),
+    (('metalcore',), dict(instruments='down-tuned seven-string guitars, double-kick acoustic drums, heavy electric bass, atmospheric synth pads', production='tight low-end riffing, heavy breakdowns and a clean-sung melodic chorus')),
+    (('singer-songwriter',), dict(instruments='fingerpicked acoustic guitar, piano, light upright bass, soft brushed percussion', production='intimate close-miked performance, sparse arrangement and a vocal-forward balance')),
+    (('bozlak', 'uzun hava'), dict(instruments='long-neck bağlama, kaval, cura, sparse hand percussion', production='free-flowing modal phrasing, space for the ornamented sustained voice and a natural close-miked acoustic recording')),
+    (('kırık hava', 'kirik hava'), dict(instruments='bağlama, cura, acoustic guitar, darbuka, bendir, fretless bass', production='lively measured folk pulse, ornamented bağlama lead and warm natural percussion')),
+    (('semah',), dict(instruments='bağlama, kaval, bendir, davul, fretless bass', production='ritual circular rhythm, devotional modal melody and a meditative acoustic ensemble')),
+    (('turkish modal composition', 'makamsal'), dict(instruments='oud, qanun, ney, string ensemble, piano, light percussion', production='makam-based melody with modern studio polish, subtle strings and a cinematic sense of space')),
+    (('indian raga fusion', 'raga'), dict(instruments='sitar, tabla, tanpura, bansuri flute, acoustic bass', production='raga-based melody with a modern groove accompaniment, warm natural tone and open space')),
+    (('anatolian psychedelic rock', 'anatolian rock'), dict(instruments='electric bağlama, fuzz electric guitar, electric bass, acoustic drums, Hammond organ, light darbuka', production='1970s analog warmth, heavy modal groove, spacey reverb and a raw band feel')),
+    (('ilahi',), dict(instruments='ney, bendir, kudüm, oud, soft string pad', production='gentle devotional ensemble, warm choral-style harmonies and a calm sacred atmosphere')),
+    (('arabesque', 'arabesk'), dict(instruments='string section with oriental runs, oud, bağlama, darbuka, electric bass, orchestral keyboards', production='dramatic ornamented melodic turns, a lush string bed and a heartfelt vocal-forward balance')),
+    (('turkish arabesque pop', 'arabesk pop', 'arabesque pop'), dict(instruments='string section with oriental riffs, synth bass, dance-pop drums, bağlama, keyboards', production='polished radio-friendly dance-pop pulse, oriental string hooks and a dramatic vocal')),
+    (('turkish arabesque rock', 'arabesk rock', 'arabesque rock'), dict(instruments='distorted electric guitars with oriental scale riffs, electric bass, acoustic drums, string pads', production='driving band sound, oriental melodic scale in the guitars and a raspy emotional vocal')),
+    (('turkish arabesque trap', 'arabesk trap', 'arabesque trap'), dict(instruments='808 bass, hi-hat rolls, oriental melody samples, bağlama sample, dark synth pads', production='trap pulse under oriental melody, melancholic sparse space and clear bass control')),
+    (('acoustic turkish arabesque', 'akustik arabesk', 'acoustic arabesque'), dict(instruments='bağlama, nylon-string guitar, soft darbuka, light strings', production='stripped intimate arrangement, plaintive ornamented melody and natural close-miked space')),
+    (('orchestral turkish arabesque', 'orkestral arabesk', 'orchestral arabesque'), dict(instruments='full string section, brass, timpani, oud, darbuka, piano', production='grand orchestral arrangement, dramatic crescendos and a wide ornamented vocal stage')),
+    (('arabesque ballad', 'arabesk ballad', 'damar'), dict(instruments='slow string section, sparse oud, piano, soft percussion', production='slow weeping string lines, sparse space for the voice and a melancholic emotional build')),
+    (('drill', 'uk drill'), dict(instruments='sliding 808 bass, staccato hi-hats, punchy snare, dark minor piano or bell melody', production='cold sparse drill pocket, sliding sub bass and tense minimal melody')),
+    (('phonk',), dict(instruments='distorted 808 bass, cowbell loop, hard kick, chopped Memphis-style vocal samples', production='lo-fi saturated drive, aggressive drifting groove and heavy distorted low end')),
+    (('gospel',), dict(instruments='Hammond organ, piano, electric bass, acoustic drums, tambourine, handclaps', production='call-and-response energy, lifting choir-style harmonies and an uplifting dynamic climb')),
+    (('bebop', 'hard bop'), dict(instruments='acoustic piano, upright bass, swinging ride-cymbal drums, tenor saxophone, trumpet', production='fast swinging acoustic ensemble, walking bass, crisp ride cymbal and room-recorded improvisation')),
+    (('downtempo', 'chillout'), dict(instruments='warm sub bass, soft electronic and brushed drums, Rhodes electric piano, atmospheric pads, subtle acoustic guitar', production='relaxed laid-back groove, warm analog glow and spacious ambient texture')),
+    (('trip-hop',), dict(instruments='dusty breakbeat drums, deep bass, turntable scratch textures, moody strings, Rhodes electric piano', production='smoky slow breakbeat, vinyl crackle and a hushed dark atmosphere')),
+    (('chillwave', 'vaporwave'), dict(instruments='washed-out analog synthesizers, tape-saturated drum machine, soft bass, chopped sample textures', production='hazy tape-warped haze, wide chorus and a nostalgic faded sheen')),
+    (('lounge',), dict(instruments='vibraphone, muted jazz guitar, upright bass, soft brushed drums, Rhodes electric piano', production='easygoing cocktail-bar elegance, relaxed bossa-style pulse and warm room ambience')),
+    (('electro',), dict(instruments='robotic 808 drum machine, vocoder, sharp synth stabs, funk synth bass', production='mechanical funk groove, stripped drum machine pocket and futuristic synth stabs')),
+    (('future bass',), dict(instruments='supersaw chord stacks, pitched vocal-chop textures, wobbling sub bass, punchy electronic drums', production='bright sidechained drops, emotive build and glossy wide synth layers')),
+    (('neurofunk',), dict(instruments='dark reese bass, tight technical snare breakbeats, metallic synth stabs, sub bass', production='precise technical drums, twisted bass design and a tense cyberpunk atmosphere')),
+    (('jungle',), dict(instruments='chopped Amen breaks, deep rolling sub bass, ragga vocal samples, pad stabs', production='fast syncopated breakbeats, heavy sub weight and 1990s rave energy')),
+    (('uk bass', 'breakbeat', 'breaks', 'big beat', 'glitch hop'), dict(instruments='chopped breakbeat drums, rolling bass, sampled hits, electronic stabs', production='syncopated hard-hitting breakbeat, deep bass weight and an energetic rave-influenced groove')),
+    (('bachata',), dict(instruments='bright electric guitar arpeggios, bongo, güira, electric bass, soft piano', production='romantic Dominican sway, clean guitar arpeggios and a warm vocal-forward balance')),
+    (('tango',), dict(instruments='bandoneon, violins, staccato piano, double bass, nylon-string guitar', production='dramatic dynamic contrasts, passionate string phrasing and a smoky acoustic ensemble')),
+    (('flamenco', 'flamenko'), dict(instruments='rasgueado nylon-string guitar, palmas handclaps, cajón, footwork percussion', production='fiery rhythmic compás, passionate cante-style melody and a close-miked acoustic ensemble')),
+    (('bolero',), dict(instruments='soft nylon-string guitar, bongos, maracas, upright bass, light strings', production='slow sentimental Latin elegance, gentle percussion and a velvety romantic mood')),
+    (('highlife', 'soukous', 'afro fusion'), dict(instruments='interlocking clean palm-wine style guitars, horn section, electric bass, congas, shakers', production='bright interlocking guitar lines, joyful dance groove and warm horn punctuation')),
+    (('ska',), dict(instruments='offbeat electric guitar chops, walking bass, punchy horn section, organ, upbeat drums', production='fast danceable offbeat rhythm, bright horns and cheerful band energy')),
+    (('dancehall',), dict(instruments='digital riddim drums, deep sub bass, synth stabs, hand percussion', production='syncopated riddim groove, heavy sub bass and sunny party energy')),
+    (('soca',), dict(instruments='high-tempo drum machine, bright horn stabs, steel pan, percussion, electric bass', production='high-energy Caribbean carnival groove and bright horn punctuation')),
+    (('calypso',), dict(instruments='steel pan, acoustic guitar, hand percussion, upright bass, light horns', production='sunny Trinidadian swing, steel pan melody and an upbeat acoustic ensemble')),
+    (('solo piano',), dict(instruments='felted grand piano', production='intimate close-miked room sound, delicate dynamics and a simple lyrical melody', instrumental_default=True)),
+    (('chamber music',), dict(instruments='string quartet, piano, woodwinds', production='natural acoustic space, intimate counterpoint and refined expressive phrasing', instrumental_default=True)),
+    (('string quartet',), dict(instruments='two violins, viola, cello', production='intimate four-voice interplay, expressive vibrato and warm natural hall resonance', instrumental_default=True)),
+    (('piano and strings',), dict(instruments='grand piano, violins, violas, cellos', production='lyrical piano lead over warm strings and an intimate chamber balance', instrumental_default=True)),
+    (('documentary underscore',), dict(instruments='subtle piano, warm string pad, light pulsing synth, soft percussion', production='reflective non-intrusive underscore with gentle recurring motifs', instrumental_default=True)),
+    (('choral music',), dict(instruments='layered mixed choir, soft pipe organ', production='reverberant sacred space, rich layered harmony and soaring sustained phrases')),
+    (('middle eastern',), dict(instruments='oud, qanun, ney, darbuka, frame drum, acoustic bass', production='ornamented maqam melodies, warm hand-played groove and a close-miked acoustic ensemble')),
+    (('anatolian world fusion',), dict(instruments='bağlama, ney, darbuka, electronic pulses, modern bass, strings', production='cross-cultural groove, cinematic modal melodies and a balanced acoustic-electronic mix')),
+    (('flamenco fusion',), dict(instruments='rasgueado nylon-string guitar, cajón, palmas, modern bass, electronic touches', production='contemporary Andalusian fire with a modern low end and clear rhythmic compás')),
+    (('portuguese fado', 'fado'), dict(instruments='Portuguese guitar, classical guitar, double bass, soft viola', production='intimate tavern-like space, melancholic longing and an expressive vocal-forward balance')),
+    (('world music', 'dünya müziği'), dict(instruments='hand percussion, traditional plucked and bowed string instruments, acoustic bass, flute', production='organic cross-cultural groove, modal melodies and a warm acoustic ensemble')),
+    (('avant-garde',), dict(instruments='prepared piano, extended-technique strings, found-sound textures, analog synthesizer', production='abrupt contrasts, unconventional harmony and boundary-pushing structure')),
+    (('musique concrete', 'musique concrète'), dict(instruments='manipulated field recordings, tape splices, processed acoustic sources', production='abstract sound collage, found-sound textures and spatial sound design', instrumental_default=True)),
+    (('glitch electronic', 'post-industrial'), dict(instruments='stuttering digital percussion, clipped micro-edits, harsh synth textures, mechanical rhythms', production='precise broken beats, abrasive metallic texture and clean clicky detail')),
+    (('math pop',), dict(instruments='intricate clean electric guitar loops, tight interlocking drums, bright bass, light synth', production='shifting rhythms, playful off-kilter groove and tight band interplay')),
+    (('spoken word',), dict(instruments='sparse ambient pads, subtle piano, soft textural drone', production='intimate close-miked voice, minimal music and expressive poetic space')),
+    (('acoustic music',), dict(instruments='fingerpicked steel-string acoustic guitar, piano, upright bass, soft brushed drums', production='organic unplugged arrangement, natural room warmth and a close-miked vocal')),
+)
+
 
 def _matches(alias, text):
     return re.search(r'(?<!\w)' + re.escape(alias.casefold()) + r'(?!\w)', text) is not None
 
 
 def select_profile(brief, rhythm, profiles, genre_hint=''):
-    candidates = EXTRA_PROFILES + tuple(profiles)
+    candidates = EXTRA_PROFILES + GENRE_PROFILES + tuple(profiles)
     def pick(text):
         text = text.casefold()
         matches = []

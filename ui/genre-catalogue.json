@@ -6,63 +6,63 @@
     "styles": [
       {
         "label": "Türkçe Pop",
-        "prompt": "contemporary Turkish pop"
+        "prompt": "contemporary Turkish pop, polished pop production, melodic Turkish hooks, bright synth and guitar layers, emotive lead vocal"
       },
       {
         "label": "Dance Pop",
-        "prompt": "dance pop"
+        "prompt": "dance pop, four-on-the-floor kick, glossy synth hooks, sidechained bass, bright anthemic vocal, club-ready polish"
       },
       {
         "label": "Synthpop",
-        "prompt": "synthpop"
+        "prompt": "synthpop, analog synth leads and arpeggios, gated-reverb drum machine, cool detached vocal, 1980s-inspired warmth"
       },
       {
         "label": "Indie Pop",
-        "prompt": "indie pop"
+        "prompt": "indie pop, jangly clean guitars, bouncy bass, light handclaps, intimate bedroom-pop vocal, homespun charm"
       },
       {
         "label": "Dream Pop",
-        "prompt": "dream pop"
+        "prompt": "dream pop, shimmering reverb-drenched guitars, soft synth pads, hazy ethereal vocal, slow floating pulse"
       },
       {
         "label": "Electropop",
-        "prompt": "electropop"
+        "prompt": "electropop, punchy synth bass, crisp electronic drums, vocal chops, sleek modern production"
       },
       {
         "label": "Art Pop",
-        "prompt": "art pop"
+        "prompt": "art pop, unconventional chord changes, layered textures, theatrical expressive vocal, inventive production"
       },
       {
         "label": "Chamber Pop",
-        "prompt": "chamber pop"
+        "prompt": "chamber pop, string quartet and woodwinds, piano, gentle brushed drums, intimate orchestral arrangement"
       },
       {
         "label": "Baroque Pop",
-        "prompt": "baroque pop"
+        "prompt": "baroque pop, harpsichord, string countermelodies, French horn, lush 1960s studio arrangement, sweet vocal harmonies"
       },
       {
         "label": "K-Pop",
-        "prompt": "K-pop"
+        "prompt": "K-pop, genre-switching sections, tight stacked vocals, punchy dance beat, chanted break, glossy polished production"
       },
       {
         "label": "J-Pop",
-        "prompt": "J-pop"
+        "prompt": "J-pop, bright melodic hooks, dense chord progressions, layered synths and guitar, clear energetic vocal"
       },
       {
         "label": "City Pop",
-        "prompt": "Japanese city pop"
+        "prompt": "Japanese city pop, 1980s slap bass, glossy electric piano, funk-inflected guitar, breezy horn stabs, smooth vocal"
       },
       {
         "label": "Hyperpop",
-        "prompt": "hyperpop"
+        "prompt": "hyperpop, distorted 808 bass, pitched-up vocal chops, glitchy maximalist synths, exaggerated autotune, chaotic energy"
       },
       {
         "label": "Teen Pop",
-        "prompt": "teen pop"
+        "prompt": "teen pop, catchy singalong hooks, bright synth and guitar, crisp pop drums, youthful clean vocal, late-1990s polish"
       },
       {
         "label": "Alt Pop",
-        "prompt": "alternative pop"
+        "prompt": "alternative pop, moody minor-key hooks, textured synths, understated beats, breathy modern vocal, offbeat production"
       }
     ]
   },
@@ -73,63 +73,63 @@
     "styles": [
       {
         "label": "Soft Rock",
-        "prompt": "soft rock"
+        "prompt": "soft rock, warm clean electric guitar, Rhodes piano, smooth bass, gentle backbeat, polished 1970s radio sound, soothing harmonies"
       },
       {
         "label": "Alternatif Rock",
-        "prompt": "alternative rock"
+        "prompt": "alternative rock, crunchy distorted guitars, driving bass, dynamic quiet-loud contrast, raw earnest vocal, 1990s grit"
       },
       {
         "label": "Indie Rock",
-        "prompt": "indie rock"
+        "prompt": "indie rock, jangly guitars, homespun warmth, melodic bass, loose drums, understated earnest vocal"
       },
       {
         "label": "Anadolu Rock",
-        "prompt": "Anatolian psychedelic rock"
+        "prompt": "Anatolian psychedelic rock, fuzz electric guitar and electric saz, modal Turkish melodies, 1970s analog warmth, heavy groove"
       },
       {
         "label": "Klasik Rock",
-        "prompt": "classic rock"
+        "prompt": "classic rock, overdriven guitar riffs, Hammond organ, powerful acoustic drums, bluesy swagger, 1970s analog tape sound"
       },
       {
         "label": "Hard Rock",
-        "prompt": "hard rock"
+        "prompt": "hard rock, heavy riff-driven guitars, crunchy amp distortion, thunderous drums, gritty powerful vocal, big-room swagger"
       },
       {
         "label": "Progresif Rock",
-        "prompt": "progressive rock"
+        "prompt": "progressive rock, shifting odd time signatures, extended instrumental passages, analog synth layers, intricate guitar and bass interplay"
       },
       {
         "label": "Post Rock",
-        "prompt": "post-rock"
+        "prompt": "post-rock, slow-building guitar crescendos, delayed tremolo-picked layers, instrumental storytelling, cinematic dynamics"
       },
       {
         "label": "Psychedelic Rock",
-        "prompt": "psychedelic rock"
+        "prompt": "psychedelic rock, phaser-swirled guitars, fuzz tone, droning organ, hazy reverbed vocal, trippy 1960s studio effects"
       },
       {
         "label": "Garage Rock",
-        "prompt": "garage rock"
+        "prompt": "garage rock, raw overdriven guitars, lo-fi fuzz, stomping simple beat, shouted vocal, unpolished basement energy"
       },
       {
         "label": "Surf Rock",
-        "prompt": "surf rock"
+        "prompt": "surf rock, twangy reverb-soaked guitar, fast tremolo picking, driving drums, instrumental 1960s California feel"
       },
       {
         "label": "Punk Rock",
-        "prompt": "punk rock"
+        "prompt": "punk rock, fast power chords, snare-driven tempo, shouted gang vocals, short raw songs, DIY energy"
       },
       {
         "label": "Grunge",
-        "prompt": "grunge"
+        "prompt": "grunge, down-tuned heavy guitars, sludgy fuzz, quiet-loud dynamic shifts, angsty raspy vocal, early-1990s Seattle grit"
       },
       {
         "label": "Shoegaze",
-        "prompt": "shoegaze"
+        "prompt": "shoegaze, wall of reverb guitars, layered feedback and distortion, buried whispery vocal, swirling dense texture"
       },
       {
         "label": "Britpop",
-        "prompt": "Britpop"
+        "prompt": "Britpop, jangly bright guitars, singalong hooks, mid-tempo swagger, 1990s London pop-rock, cocky confident vocal"
       }
     ]
   },
@@ -140,51 +140,51 @@
     "styles": [
       {
         "label": "Heavy Metal",
-        "prompt": "heavy metal"
+        "prompt": "heavy metal, galloping palm-muted guitar riffs, twin guitar harmonies, double-kick drums, high powerful vocal, 1980s steel"
       },
       {
         "label": "Power Metal",
-        "prompt": "power metal"
+        "prompt": "power metal, fast double-kick drumming, soaring melodic vocal, epic twin-guitar harmonies, fantasy keyboards, triumphant choruses"
       },
       {
         "label": "Symphonic Metal",
-        "prompt": "symphonic metal"
+        "prompt": "symphonic metal, orchestral strings and brass, choir, heavy guitars, operatic lead vocal, cinematic grandeur"
       },
       {
         "label": "Progressive Metal",
-        "prompt": "progressive metal"
+        "prompt": "progressive metal, complex polyrhythms, odd meters, extended-range guitars, technical drumming, clean and heavy passages"
       },
       {
         "label": "Gothic Metal",
-        "prompt": "gothic metal"
+        "prompt": "gothic metal, dark atmospheric keyboards, slow heavy riffs, beauty-and-the-beast vocals, melancholic romantic mood"
       },
       {
         "label": "Doom Metal",
-        "prompt": "doom metal"
+        "prompt": "doom metal, down-tuned slow crushing riffs, heavy sustained distortion, funeral pace, mournful cavernous vocal"
       },
       {
         "label": "Thrash Metal",
-        "prompt": "thrash metal"
+        "prompt": "thrash metal, fast palm-muted riffing, aggressive snare-heavy drums, shouted gritty vocal, razor-sharp guitar solos"
       },
       {
         "label": "Melodic Death Metal",
-        "prompt": "melodic death metal"
+        "prompt": "melodic death metal, harmonized guitar leads, growled vocal, blast beats, melancholic Scandinavian melodies"
       },
       {
         "label": "Metalcore",
-        "prompt": "metalcore"
+        "prompt": "metalcore, down-tuned breakdown riffs, alternating screamed and clean sung vocal, double-kick drums, emotive choruses"
       },
       {
         "label": "Folk Metal",
-        "prompt": "folk metal"
+        "prompt": "folk metal, heavy guitars with fiddle, flute and tin whistle, raw vocals, festive pagan energy"
       },
       {
         "label": "Nu Metal",
-        "prompt": "nu metal"
+        "prompt": "nu metal, detuned seven-string guitar grooves, half-sung half-shouted vocal, turntable scratches, bouncy syncopated riffs, early-2000s angst"
       },
       {
         "label": "Post Metal",
-        "prompt": "post-metal"
+        "prompt": "post-metal, slow monolithic riffs, long crescendos, atmospheric layers, cavernous reverb, heavy dynamics"
       }
     ]
   },
@@ -195,51 +195,51 @@
     "styles": [
       {
         "label": "Akustik Pop",
-        "prompt": "acoustic pop"
+        "prompt": "acoustic pop, fingerpicked steel-string guitar, soft hand percussion, warm close-miked vocal, intimate unplugged polish"
       },
       {
         "label": "Akustik Rock",
-        "prompt": "acoustic rock"
+        "prompt": "acoustic rock, strummed dreadnought guitars, mandolin accents, light drum kit with brushes, earnest raspy vocal, campfire energy"
       },
       {
         "label": "Singer-Songwriter",
-        "prompt": "singer-songwriter"
+        "prompt": "singer-songwriter, solo acoustic guitar or piano, confessional lyrics, close-miked intimate vocal, sparse arrangement"
       },
       {
         "label": "Indie Folk",
-        "prompt": "indie folk"
+        "prompt": "indie folk, fingerpicked guitar, soft banjo, stomp-clap rhythm, layered whispery harmonies, warm wooden textures"
       },
       {
         "label": "Contemporary Folk",
-        "prompt": "contemporary folk"
+        "prompt": "contemporary folk, acoustic guitar, upright bass, subtle fiddle, storytelling vocal, organic room sound"
       },
       {
         "label": "Folk Pop",
-        "prompt": "folk pop"
+        "prompt": "folk pop, strummed acoustic guitar, bright mandolin, handclaps, catchy singalong chorus, warm harmony vocals"
       },
       {
         "label": "Americana",
-        "prompt": "Americana"
+        "prompt": "Americana, twangy electric guitar, pedal steel, dobro, rootsy shuffle, weathered storytelling vocal, dusty analog warmth"
       },
       {
         "label": "Country Pop",
-        "prompt": "country pop"
+        "prompt": "country pop, bright acoustic strum, slide guitar fills, crisp pop drums, polished crossover vocal, radio-ready chorus"
       },
       {
         "label": "Country Rock",
-        "prompt": "country rock"
+        "prompt": "country rock, twangy Telecaster riffs, pedal steel, driving backbeat, gritty harmonies, Southern roadhouse energy"
       },
       {
         "label": "Bluegrass",
-        "prompt": "bluegrass"
+        "prompt": "bluegrass, fast flatpicked acoustic guitar, banjo rolls, fiddle, mandolin chop, upright bass, high lonesome harmonies"
       },
       {
         "label": "Celtic Folk",
-        "prompt": "Celtic folk"
+        "prompt": "Celtic folk, tin whistle, fiddle jigs, bodhrán, acoustic guitar, uilleann pipes, lilting modal melodies"
       },
       {
         "label": "Nordic Folk",
-        "prompt": "Nordic folk"
+        "prompt": "Nordic folk, nyckelharpa, hardanger fiddle, kantele, droning strings, haunting open-voiced vocal, cold atmospheric mood"
       }
     ]
   },
@@ -250,51 +250,51 @@
     "styles": [
       {
         "label": "Türkü / Anadolu Halk",
-        "prompt": "Anatolian folk"
+        "prompt": "Anatolian folk, long-neck bağlama, modal Turkish melodies, light hand percussion, plain heartfelt vocal, village storytelling warmth"
       },
       {
         "label": "Bozlak",
-        "prompt": "Anatolian bozlak, free-meter bağlama and expressive vocal"
+        "prompt": "Anatolian bozlak, free-meter bağlama, ornamented sustained vocal, mournful modal melody, sparse natural recording"
       },
       {
         "label": "Uzun Hava",
-        "prompt": "Turkish uzun hava, free-meter folk"
+        "prompt": "Anatolian folk uzun hava, free-meter long-breath vocal improvisation, bağlama or kaval accompaniment, ornamented modal phrasing"
       },
       {
         "label": "Kırık Hava",
-        "prompt": "Turkish measured folk, kırık hava"
+        "prompt": "Turkish kırık hava, measured folk rhythm, bağlama-led melody, hand-played percussion, lively dance-inspired pulse"
       },
       {
         "label": "Zeybek",
-        "prompt": "Aegean zeybek folk"
+        "prompt": "Aegean zeybek folk, stately heroic pulse, bağlama, davul and zurna, proud solemn melody, dignified Aegean mountain spirit"
       },
       {
         "label": "Horon",
-        "prompt": "Black Sea horon, kemençe and tulum"
+        "prompt": "Black Sea horon, kemençe and tulum, fast ornamented fiddle runs, dancing davul pulse, energetic mountain-folk spirit"
       },
       {
         "label": "Halay",
-        "prompt": "Anatolian halay, davul and zurna"
+        "prompt": "Anatolian halay, davul and zurna, driving group-dance pulse, call-and-response energy, festive wedding sound"
       },
       {
         "label": "Roman / Karşılama",
-        "prompt": "Turkish Roman dance, karsilama"
+        "prompt": "Turkish Roman dance, karşılama, clarinet and darbuka, lively syncopated groove, playful improvised ornaments, Thracian festival spirit"
       },
       {
         "label": "Teke Yöresi",
-        "prompt": "Turkish teke folk, sipsi and bağlama"
+        "prompt": "Turkish teke folk, sipsi and bağlama, bouncy dance rhythm, nimble wooden-flute lines, Western Taurus regional sound"
       },
       {
         "label": "Semah",
-        "prompt": "Anatolian semah, bağlama-led folk"
+        "prompt": "Anatolian semah, bağlama-led folk, ritual circular rhythm, deyiş-style sung poetry, meditative devotional atmosphere"
       },
       {
         "label": "Özgün / Protest",
-        "prompt": "Turkish protest folk"
+        "prompt": "Turkish protest folk, acoustic bağlama and guitar, earnest storytelling vocal, resilient özgün müzik spirit"
       },
       {
         "label": "Anadolu Psikedelik",
-        "prompt": "psychedelic Anatolian folk"
+        "prompt": "Anatolian psychedelic rock, electric bağlama with fuzz and phaser, hypnotic modal grooves, spacey tape echo, 1970s Turkish psych"
       }
     ]
   },
@@ -305,43 +305,43 @@
     "styles": [
       {
         "label": "Türk Sanat Müziği",
-        "prompt": "Turkish classical art music"
+        "prompt": "Turkish classical art music, makam-based melody, ud, kanun, ney and cello, refined ornamented vocal, nostalgic elegant mood"
       },
       {
         "label": "Fasıl",
-        "prompt": "Turkish fasil ensemble"
+        "prompt": "Turkish fasıl ensemble, ud, clarinet, kanun, violin and darbuka, lively makam suite, warm communal meyhane feel"
       },
       {
         "label": "Şarkı Formu",
-        "prompt": "Turkish classical şarkı form"
+        "prompt": "Turkish classical şarkı form, compact makam song, kanun and ud accompaniment, strings, graceful lyrical vocal"
       },
       {
         "label": "Saz Semaisi",
-        "prompt": "Turkish instrumental saz semaisi"
+        "prompt": "Turkish instrumental saz semaisi, ud, kanun, ney and kemençe, graceful rhythmic cycle, refined makam ensemble"
       },
       {
         "label": "Peşrev",
-        "prompt": "Turkish instrumental pesrev"
+        "prompt": "Turkish instrumental peşrev, makam overture, ud, kanun, ney and kemençe, dignified measured rhythmic cycle, classical court ensemble"
       },
       {
         "label": "Taksim",
-        "prompt": "Turkish improvised instrumental taksim"
+        "prompt": "Turkish improvised instrumental taksim, free-meter makam exploration, solo ud or ney, expressive pauses, meditative modulation"
       },
       {
         "label": "Tasavvuf",
-        "prompt": "Turkish Sufi music"
+        "prompt": "Turkish Sufi music, ney, kudüm, bendir and tanbur, ilahi-style devotional vocal, hypnotic repetitive rhythm, contemplative atmosphere"
       },
       {
         "label": "Ney ve Ud",
-        "prompt": "ney and oud instrumental, Turkish traditional music"
+        "prompt": "ney and oud instrumental, Turkish traditional music, breathy ney melody, plucked oud ornaments, spacious meditative taksim feel"
       },
       {
         "label": "Modern Makamsal",
-        "prompt": "contemporary Turkish modal composition"
+        "prompt": "contemporary Turkish modal composition, makam melody, modern production, subtle strings and ud, cinematic space, crossover polish"
       },
       {
         "label": "İlahi",
-        "prompt": "Turkish devotional ilahi, acoustic ensemble"
+        "prompt": "Turkish devotional ilahi, acoustic ensemble, ney and bendir, warm choral harmonies, gentle sacred atmosphere"
       }
     ]
   },
@@ -352,43 +352,43 @@
     "styles": [
       {
         "label": "Klasik Arabesk",
-        "prompt": "classic Turkish arabesque"
+        "prompt": "classic Turkish arabesque, 1970s-80s string section, ud and darbuka, sorrowful ornamented vocal, dramatic oriental melodic turns"
       },
       {
         "label": "Modern Arabesk",
-        "prompt": "contemporary Turkish arabesque"
+        "prompt": "contemporary Turkish arabesque, modern pop production, bağlama and programmed beats, ornamented emotional vocal, bittersweet urban mood"
       },
       {
         "label": "Arabesk Pop",
-        "prompt": "Turkish arabesque pop"
+        "prompt": "Turkish arabesque pop, polished dance-pop groove, oriental string riffs, ornamented vocal hooks, radio-friendly drama"
       },
       {
         "label": "Arabesk Rock",
-        "prompt": "Turkish arabesque rock"
+        "prompt": "Turkish arabesque rock, distorted guitar riffs, oriental melodic scale, driving band, raspy emotional vocal"
       },
       {
         "label": "Fantezi",
-        "prompt": "Turkish fantezi orchestral pop"
+        "prompt": "Turkish fantezi, lush string section, keyboards, light percussion, romantic dramatic vocal, nightclub elegance"
       },
       {
         "label": "Nostaljik Fantezi",
-        "prompt": "nostalgic Turkish fantezi"
+        "prompt": "nostalgic Turkish fantezi, vintage 1980s string arrangements, analog synth, smooth bass, tender wistful vocal, retro charm"
       },
       {
         "label": "Arabesk Trap",
-        "prompt": "Turkish arabesque trap"
+        "prompt": "Turkish arabesque trap, oriental melody samples, 808 bass, hi-hat rolls, melancholic melodic vocal, urban heartbreak"
       },
       {
         "label": "Akustik Arabesk",
-        "prompt": "acoustic Turkish arabesque"
+        "prompt": "acoustic Turkish arabesque, bağlama and nylon guitar, soft darbuka, plaintive ornamented vocal, stripped intimate feel"
       },
       {
         "label": "Orkestral Arabesk",
-        "prompt": "orchestral Turkish arabesque"
+        "prompt": "orchestral Turkish arabesque, full string section, brass swells, timpani, dramatic crescendos, grand ornamented vocal"
       },
       {
         "label": "Damar Balad",
-        "prompt": "emotional Turkish arabesque ballad"
+        "prompt": "emotional Turkish arabesque ballad, slow weeping strings, sparse oud, ornamented tormented vocal, melancholic heartbreak"
       }
     ]
   },
@@ -399,63 +399,63 @@
     "styles": [
       {
         "label": "Türkçe Rap",
-        "prompt": "Turkish hip-hop"
+        "prompt": "Turkish hip-hop, hard-hitting drums, rhythmic Turkish flow, melodic sample loops, confident street-poetry delivery"
       },
       {
         "label": "Boom Bap",
-        "prompt": "boom bap"
+        "prompt": "boom bap, dusty sampled drum breaks, vinyl crackle, jazzy piano loop, punchy snare, lyrical 1990s New York flow"
       },
       {
         "label": "Conscious Rap",
-        "prompt": "conscious hip-hop"
+        "prompt": "conscious hip-hop, soulful sample loops, thoughtful storytelling flow, warm bass, socially aware lyricism"
       },
       {
         "label": "Jazz Rap",
-        "prompt": "jazz rap"
+        "prompt": "jazz rap, upright bass loops, mellow Rhodes and muted trumpet samples, relaxed swinging drums, smooth poetic flow"
       },
       {
         "label": "Alternative Hip-hop",
-        "prompt": "alternative hip-hop"
+        "prompt": "alternative hip-hop, off-kilter drums, experimental sample textures, genre-blending melodies, introspective flow"
       },
       {
         "label": "Melodic Rap",
-        "prompt": "melodic hip-hop"
+        "prompt": "melodic hip-hop, sung-rapped hooks, airy synth pads, soft trap drums, emotional autotuned melody"
       },
       {
         "label": "Trap",
-        "prompt": "trap"
+        "prompt": "trap, booming 808 bass, rapid hi-hat rolls, sparse snare, dark synth bells, ad-libs, triplet flow"
       },
       {
         "label": "Melodic Trap",
-        "prompt": "melodic trap"
+        "prompt": "melodic trap, lush airy synth pads, bouncing 808 bass, hi-hat rolls, autotuned sung hooks, emotional atmosphere"
       },
       {
         "label": "Drill",
-        "prompt": "drill"
+        "prompt": "drill, sliding 808 bass, staccato hi-hats, dark minor piano or strings, cold menacing flow, gritty urban tension"
       },
       {
         "label": "UK Drill",
-        "prompt": "UK drill"
+        "prompt": "UK drill, sliding 808 bass, skippy hi-hat patterns, dark bell melodies, deadpan London flow, tense minimal beat"
       },
       {
         "label": "Old School Rap",
-        "prompt": "old school hip-hop"
+        "prompt": "old school hip-hop, 808 drum machine, funky scratch breaks, party-rocking call-and-response, early-1980s block-party energy"
       },
       {
         "label": "G-Funk",
-        "prompt": "G-funk"
+        "prompt": "G-funk, whining portamento synth lead, deep funky bass, laid-back West Coast groove, talkbox touches, smooth melodic flow"
       },
       {
         "label": "Cloud Rap",
-        "prompt": "cloud rap"
+        "prompt": "cloud rap, hazy airy synth washes, muffled drums, slow floating flow, dreamy reverb-soaked vocal, lo-fi haze"
       },
       {
         "label": "Phonk",
-        "prompt": "phonk"
+        "prompt": "phonk, distorted cowbell loops, Memphis-style vocal samples, heavy 808 bass, trap-influenced drifting energy, saturated grit"
       },
       {
         "label": "Lo-fi Hip-hop",
-        "prompt": "lo-fi hip-hop"
+        "prompt": "lo-fi hip-hop, dusty vinyl crackle, mellow jazzy chords, swung muffled drums, warm tape saturation, relaxed study-beat mood"
       }
     ]
   },
@@ -466,51 +466,51 @@
     "styles": [
       {
         "label": "Contemporary R&B",
-        "prompt": "contemporary R&B"
+        "prompt": "contemporary R&B, smooth sub bass, crisp finger snaps, lush vocal harmonies, silky melismatic lead, sleek modern production"
       },
       {
         "label": "Alternative R&B",
-        "prompt": "alternative R&B"
+        "prompt": "alternative R&B, moody sparse synths, shadowy 808 bass, hushed breathy vocal, experimental textures, nocturnal mood"
       },
       {
         "label": "Neo Soul",
-        "prompt": "neo soul"
+        "prompt": "neo soul, warm Rhodes chords, laid-back drum pocket, jazzy bass, soulful melismatic vocal, organic warmth"
       },
       {
         "label": "Classic Soul",
-        "prompt": "classic soul"
+        "prompt": "classic soul, rhythm section, punchy horn section, Hammond organ, gospel-tinged passionate vocal, 1960s analog warmth"
       },
       {
         "label": "Motown",
-        "prompt": "Motown soul"
+        "prompt": "Motown soul, tambourine-driven backbeat, melodic walking bass, call-and-response backing vocals, strings and horns, 1960s Detroit sound"
       },
       {
         "label": "Southern Soul",
-        "prompt": "southern soul"
+        "prompt": "southern soul, gritty Stax-style horns, Hammond organ, soulful electric guitar, earthy rhythm section, raw emotional vocal"
       },
       {
         "label": "Gospel",
-        "prompt": "gospel"
+        "prompt": "gospel, powerful choir harmonies, Hammond organ, call-and-response, uplifting piano, passionate testifying lead vocal"
       },
       {
         "label": "Funk",
-        "prompt": "funk"
+        "prompt": "funk, tight syncopated bass, scratchy sixteenth-note guitar, punchy horn stabs, deep pocket drums, groovy call-and-response"
       },
       {
         "label": "Electro Funk",
-        "prompt": "electro funk"
+        "prompt": "electro funk, talkbox vocoder, 808 drum machine, slap bass, analog synth stabs, robotic groove, 1980s dancefloor"
       },
       {
         "label": "P-Funk",
-        "prompt": "P-funk"
+        "prompt": "P-funk, mutated bass synth, spacey analog keyboards, psychedelic guitar, group chants, cosmic groove, thick horn riffs"
       },
       {
         "label": "Disco",
-        "prompt": "disco"
+        "prompt": "disco, four-on-the-floor kick, open hi-hat, sweeping strings, funky rhythm guitar, octave bass, glittering dancefloor euphoria"
       },
       {
         "label": "Nu Disco",
-        "prompt": "nu disco"
+        "prompt": "nu disco, filtered disco samples, funky modern bass, glittering synth arpeggios, polished four-on-the-floor groove, retro-modern shimmer"
       }
     ]
   },
@@ -521,55 +521,55 @@
     "styles": [
       {
         "label": "Vocal Jazz",
-        "prompt": "vocal jazz"
+        "prompt": "vocal jazz, grand piano trio, upright bass, brushed drums, warm intimate vocal, sophisticated standard-style phrasing"
       },
       {
         "label": "Smooth Jazz",
-        "prompt": "smooth jazz"
+        "prompt": "smooth jazz, silky saxophone lead, polished electric piano, laid-back grooves, glossy production, relaxed lounge ambience"
       },
       {
         "label": "Cool Jazz",
-        "prompt": "cool jazz"
+        "prompt": "cool jazz, restrained muted trumpet, understated brushed drums, relaxed pace, soft West Coast cool, mellow harmonies"
       },
       {
         "label": "Bebop",
-        "prompt": "bebop"
+        "prompt": "bebop, fast virtuosic saxophone and trumpet lines, walking upright bass, swinging ride cymbal, complex improvisation"
       },
       {
         "label": "Hard Bop",
-        "prompt": "hard bop"
+        "prompt": "hard bop, bluesy gospel-tinged horn lines, driving swing, soulful piano comping, powerful walking bass, Blue Note-era energy"
       },
       {
         "label": "Modal Jazz",
-        "prompt": "modal jazz"
+        "prompt": "modal jazz, spacious open harmony, sustained modal vamps, floating piano voicings, hypnotic upright bass, contemplative improvisation"
       },
       {
         "label": "Jazz Fusion",
-        "prompt": "jazz fusion"
+        "prompt": "jazz fusion, electric bass and guitar solos, Rhodes keyboards, complex rhythmic interplay, 1970s electric virtuosity"
       },
       {
         "label": "Latin Jazz",
-        "prompt": "Latin jazz"
+        "prompt": "Latin jazz, congas and timbales, clave-driven rhythm, piano montuno, brass section, fiery improvisation"
       },
       {
         "label": "Swing",
-        "prompt": "swing jazz"
+        "prompt": "swing jazz, big band horns, walking bass, brushed swinging drums, call-and-response brass, danceable 1930s-40s energy"
       },
       {
         "label": "Gypsy Jazz",
-        "prompt": "gypsy jazz"
+        "prompt": "gypsy jazz, fast acoustic guitar with la pompe rhythm, hot club violin, upright bass, Parisian 1930s swing"
       },
       {
         "label": "Acid Jazz",
-        "prompt": "acid jazz"
+        "prompt": "acid jazz, funky bass groove, Rhodes and Hammond organ, wah guitar, jazzy horns, danceable breakbeat drums"
       },
       {
         "label": "Nu Jazz",
-        "prompt": "nu jazz"
+        "prompt": "nu jazz, jazz-influenced programmed beats, trumpet and Rhodes, downtempo grooves, atmospheric textures"
       },
       {
         "label": "Jazz Ballad",
-        "prompt": "jazz ballad"
+        "prompt": "jazz ballad, slow rubato piano, brushed drums, warm upright bass, muted trumpet or tenor sax, tender late-night mood"
       }
     ]
   },
@@ -580,43 +580,43 @@
     "styles": [
       {
         "label": "Delta Blues",
-        "prompt": "Delta blues"
+        "prompt": "Delta blues, raw slide guitar, stomping foot rhythm, harmonica, rough weathered vocal, rural 1930s Mississippi feel"
       },
       {
         "label": "Chicago Blues",
-        "prompt": "Chicago blues"
+        "prompt": "Chicago blues, amplified harmonica, electric guitar shuffle, driving walking bass, full band drums, gritty urban energy"
       },
       {
         "label": "Texas Blues",
-        "prompt": "Texas blues"
+        "prompt": "Texas blues, fiery electric guitar bends, shuffle groove, Stratocaster tone, punchy horns, confident swagger"
       },
       {
         "label": "Electric Blues",
-        "prompt": "electric blues"
+        "prompt": "electric blues, overdriven tube-amp guitar, expressive string bends, steady shuffle, Hammond organ, smoky vocal"
       },
       {
         "label": "Acoustic Blues",
-        "prompt": "acoustic blues"
+        "prompt": "acoustic blues, fingerpicked guitar, slide bottleneck, harmonica, foot stomp, intimate raw vocal"
       },
       {
         "label": "Blues Rock",
-        "prompt": "blues rock"
+        "prompt": "blues rock, fuzzy overdriven guitar riffs, Hammond organ, heavy backbeat, blues scale solos, raspy powerful vocal"
       },
       {
         "label": "Soul Blues",
-        "prompt": "soul blues"
+        "prompt": "soul blues, smooth horn section, warm electric guitar, Hammond organ, passionate gospel-tinged vocal, slow-burning groove"
       },
       {
         "label": "Gospel Blues",
-        "prompt": "gospel blues"
+        "prompt": "gospel blues, fingerpicked slide guitar, call-and-response vocals, handclaps, spiritual fervor, rough preaching vocal"
       },
       {
         "label": "Jump Blues",
-        "prompt": "jump blues"
+        "prompt": "jump blues, boogie-woogie piano, swinging saxophone riffs, upbeat shuffle, 1940s dance-hall energy"
       },
       {
         "label": "Contemporary Blues",
-        "prompt": "contemporary blues"
+        "prompt": "contemporary blues, polished electric guitar tone, tight rhythm section, soulful modern production, expressive vocal"
       }
     ]
   },
@@ -627,51 +627,51 @@
     "styles": [
       {
         "label": "Electronica",
-        "prompt": "electronica"
+        "prompt": "electronica, layered analog and digital synths, intricate programmed beats, evolving textures, cinematic sound design"
       },
       {
         "label": "Downtempo",
-        "prompt": "downtempo"
+        "prompt": "downtempo, slow laid-back breakbeats, warm sub bass, mellow Rhodes chords, atmospheric pads, relaxed lounge groove"
       },
       {
         "label": "IDM",
-        "prompt": "intelligent dance music"
+        "prompt": "IDM, intricate glitchy percussion, complex rhythmic programming, experimental synth textures, detailed sound design"
       },
       {
         "label": "Trip-hop",
-        "prompt": "trip-hop"
+        "prompt": "trip-hop, slow dusty breakbeats, deep bass, vinyl crackle, moody strings, smoky Bristol atmosphere, hushed vocal"
       },
       {
         "label": "Synthwave",
-        "prompt": "synthwave"
+        "prompt": "synthwave, pulsing analog arpeggios, gated-reverb snare, neon-drenched bass, 1980s cinematic nostalgia, retro-futurist mood"
       },
       {
         "label": "Retrowave",
-        "prompt": "retrowave"
+        "prompt": "retrowave, glossy 80s synth leads, driving sequenced bass, crisp drum machine, night-drive atmosphere, nostalgic neon vibe"
       },
       {
         "label": "Darkwave",
-        "prompt": "darkwave"
+        "prompt": "darkwave, cold analog synths, chorused bass, gloomy minor-key melodies, deep brooding vocal, stark drum machine"
       },
       {
         "label": "New Wave",
-        "prompt": "new wave"
+        "prompt": "new wave, angular guitars, bright synth hooks, tight drum machine, deadpan cool vocal, early-1980s art-pop edge"
       },
       {
         "label": "Electro",
-        "prompt": "electro"
+        "prompt": "electro, robotic 808 drum machine, vocoder, sharp synth stabs, Detroit-style funk bass, futuristic mechanical groove"
       },
       {
         "label": "Chillwave",
-        "prompt": "chillwave"
+        "prompt": "chillwave, washed-out hazy synths, tape-saturated beats, dreamy reverbed vocal, sun-faded nostalgia"
       },
       {
         "label": "Vaporwave",
-        "prompt": "vaporwave"
+        "prompt": "vaporwave, slowed chopped samples, lush chorus-drenched synths, pitched-down vocals, mall-muzak nostalgia, surreal retro haze"
       },
       {
         "label": "Future Bass",
-        "prompt": "future bass"
+        "prompt": "future bass, supersaw chord stacks, pitched vocal chops, wobbling bass, bright sidechained drops, emotive euphoric build"
       }
     ]
   },
@@ -682,51 +682,51 @@
     "styles": [
       {
         "label": "Deep House",
-        "prompt": "deep house"
+        "prompt": "deep house, warm sub bass, smooth jazzy chords, soft four-on-the-floor kick, hypnotic groove, late-night club warmth"
       },
       {
         "label": "Melodic House",
-        "prompt": "melodic house"
+        "prompt": "melodic house, emotive arpeggiated synth melodies, rolling bass, atmospheric pads, steady four-on-the-floor, cinematic build"
       },
       {
         "label": "Progressive House",
-        "prompt": "progressive house"
+        "prompt": "progressive house, long evolving builds, layered arpeggios, rolling bassline, emotional breakdowns, steady driving pulse"
       },
       {
         "label": "Organic House",
-        "prompt": "organic house"
+        "prompt": "organic house, hand percussion, warm acoustic textures, deep bass, world-music flavors, hypnotic earthy groove"
       },
       {
         "label": "Afro House",
-        "prompt": "Afro house"
+        "prompt": "Afro house, polyrhythmic hand percussion, deep rolling bass, tribal drums, chanted vocal textures, hypnotic dance groove"
       },
       {
         "label": "Tech House",
-        "prompt": "tech house"
+        "prompt": "tech house, punchy tight kick, minimal rolling bass, shuffling percussion, vocal chops, club-focused groove"
       },
       {
         "label": "Soulful House",
-        "prompt": "soulful house"
+        "prompt": "soulful house, uplifting gospel-style vocal, warm Rhodes chords, bouncy bass, piano stabs, joyful four-on-the-floor"
       },
       {
         "label": "Funky House",
-        "prompt": "funky house"
+        "prompt": "funky house, filtered disco samples, slap bass groove, funk guitar licks, punchy four-on-the-floor, feel-good energy"
       },
       {
         "label": "French House",
-        "prompt": "French house"
+        "prompt": "French house, filtered disco loops, sidechain pumping compression, funky bass, vocoder, 1990s Paris filter-house sound"
       },
       {
         "label": "Bass House",
-        "prompt": "bass house"
+        "prompt": "bass house, aggressive metallic bass growls, punchy kick, sparse jackin' groove, energetic club drops"
       },
       {
         "label": "UK Garage",
-        "prompt": "UK garage"
+        "prompt": "UK garage, shuffled 2-step drums, skippy syncopated rhythm, warm sub bass, chopped R&B vocal, London after-hours swing"
       },
       {
         "label": "Future Garage",
-        "prompt": "future garage"
+        "prompt": "future garage, broken 2-step drums, vinyl crackle, pitched-down vocal fragments, deep sub bass, nocturnal melancholic atmosphere"
       }
     ]
   },
@@ -737,43 +737,43 @@
     "styles": [
       {
         "label": "Melodic Techno",
-        "prompt": "melodic techno"
+        "prompt": "melodic techno, emotive arpeggiated synth lines, driving rolling bass, hypnotic four-on-the-floor kick, ethereal pads, dark cinematic build"
       },
       {
         "label": "Minimal Techno",
-        "prompt": "minimal techno"
+        "prompt": "minimal techno, stripped-back percussion, subtle clicks, repetitive groove, restrained bass, micro-evolving texture"
       },
       {
         "label": "Detroit Techno",
-        "prompt": "Detroit techno"
+        "prompt": "Detroit techno, warm analog synth chords, futuristic soulful melodies, drum machine groove, optimistic space-age feel"
       },
       {
         "label": "Dub Techno",
-        "prompt": "dub techno"
+        "prompt": "dub techno, deep echoing chord stabs, heavy delay and reverb, soft muffled kick, hazy atmospheric depth, slow hypnotic pulse"
       },
       {
         "label": "Peak Time Techno",
-        "prompt": "peak-time techno"
+        "prompt": "peak-time techno, pounding kick, driving rolling bass, big warehouse energy, tense risers, heavy percussion, relentless drive"
       },
       {
         "label": "Hard Techno",
-        "prompt": "hard techno"
+        "prompt": "hard techno, distorted pounding kick, aggressive industrial percussion, relentless pace, raw rave energy"
       },
       {
         "label": "Industrial Techno",
-        "prompt": "industrial techno"
+        "prompt": "industrial techno, distorted metallic percussion, harsh mechanical textures, dark pounding kick, cold concrete atmosphere"
       },
       {
         "label": "Acid Techno",
-        "prompt": "acid techno"
+        "prompt": "acid techno, squelchy resonant 303-style bassline, hard driving kick, rave energy, hypnotic acid sweeps"
       },
       {
         "label": "Hypnotic Techno",
-        "prompt": "hypnotic techno"
+        "prompt": "hypnotic techno, repetitive trance-inducing groove, subtle evolving layers, deep rolling bass, dark tunnel atmosphere"
       },
       {
         "label": "Ambient Techno",
-        "prompt": "ambient techno"
+        "prompt": "ambient techno, soft warm pads, gentle muted kick, slowly evolving textures, floating atmospheric beats, introspective calm"
       }
     ]
   },
@@ -784,35 +784,35 @@
     "styles": [
       {
         "label": "Progressive Trance",
-        "prompt": "progressive trance"
+        "prompt": "progressive trance, slowly evolving layers, rolling bassline, hypnotic arpeggios, long melodic build, driving pulse"
       },
       {
         "label": "Uplifting Trance",
-        "prompt": "uplifting trance"
+        "prompt": "uplifting trance, soaring supersaw leads, euphoric breakdown, driving offbeat bass, emotional crescendo, festival anthem energy"
       },
       {
         "label": "Vocal Trance",
-        "prompt": "vocal trance"
+        "prompt": "vocal trance, ethereal airy vocal lines, soaring melodic synths, emotional breakdown, steady driving kick"
       },
       {
         "label": "Psytrance",
-        "prompt": "psytrance"
+        "prompt": "psytrance, fast rolling psychedelic bassline, twisted acid synths, hypnotic layered percussion, trippy sound effects, relentless forest-party drive"
       },
       {
         "label": "Goa Trance",
-        "prompt": "Goa trance"
+        "prompt": "Goa trance, fast squelchy arpeggios, psychedelic melodic leads, eastern-flavored scales, spiritual 1990s rave atmosphere"
       },
       {
         "label": "Tech Trance",
-        "prompt": "tech trance"
+        "prompt": "tech trance, punchy tight kick, rolling bass, driving stabs, minimal melodic touches, dark energetic groove"
       },
       {
         "label": "Dream Trance",
-        "prompt": "dream trance"
+        "prompt": "dream trance, delicate piano melodies, floating airy pads, gentle arpeggios, wistful sentimental mood, 1990s Italian-style euphoria"
       },
       {
         "label": "Balearic Trance",
-        "prompt": "Balearic trance"
+        "prompt": "Balearic trance, sunny uplifting melodies, acoustic guitar touches, warm chords, relaxed euphoric sunset groove"
       }
     ]
   },
@@ -823,47 +823,47 @@
     "styles": [
       {
         "label": "Drum & Bass",
-        "prompt": "drum and bass"
+        "prompt": "drum and bass, fast rolling breakbeats, deep sub bass, syncopated snare, atmospheric pads, high-energy dancefloor drive"
       },
       {
         "label": "Liquid DnB",
-        "prompt": "liquid drum and bass"
+        "prompt": "liquid drum and bass, smooth rolling breakbeats, warm sub bass, soulful vocals, lush pads, melodic uplifting flow"
       },
       {
         "label": "Neurofunk",
-        "prompt": "neurofunk"
+        "prompt": "neurofunk, dark twisted reese bass, precise technical drums, metallic sound design, tense cyberpunk atmosphere"
       },
       {
         "label": "Jungle",
-        "prompt": "jungle"
+        "prompt": "jungle, chopped Amen breaks, ragga vocal samples, deep rolling sub bass, fast syncopated breakbeats, 1990s UK rave energy"
       },
       {
         "label": "Dubstep",
-        "prompt": "dubstep"
+        "prompt": "dubstep, heavy half-time drums, wobbling bass growls, sparse sub-heavy groove, dark spacious drop"
       },
       {
         "label": "Melodic Dubstep",
-        "prompt": "melodic dubstep"
+        "prompt": "melodic dubstep, emotional piano and pads, wobbling bass drops, uplifting vocal hooks, cinematic builds"
       },
       {
         "label": "UK Bass",
-        "prompt": "UK bass"
+        "prompt": "UK bass, syncopated bass-heavy rhythm, shuffled drums, chopped vocal samples, club-ready sub weight, garage-influenced swing"
       },
       {
         "label": "Breakbeat",
-        "prompt": "breakbeat"
+        "prompt": "breakbeat, chopped funk drum breaks, syncopated rhythm, punchy sampled hits, rolling bass, energetic groove"
       },
       {
         "label": "Big Beat",
-        "prompt": "big beat"
+        "prompt": "big beat, heavy distorted breakbeats, acid bassline, guitar-riff samples, huge drum fills, 1990s party energy"
       },
       {
         "label": "Breaks",
-        "prompt": "breaks"
+        "prompt": "breaks, hard-hitting syncopated breakbeat, deep rolling bass, electronic stabs, rave-influenced energy, funky groove"
       },
       {
         "label": "Glitch Hop",
-        "prompt": "glitch hop"
+        "prompt": "glitch hop, stuttering glitched drums, wobbly bass, chopped vocal bits, syncopated half-time groove, quirky digital texture"
       }
     ]
   },
@@ -874,51 +874,51 @@
     "styles": [
       {
         "label": "Latin Pop",
-        "prompt": "Latin pop"
+        "prompt": "Latin pop, warm nylon guitar, syncopated percussion, bright brass accents, romantic passionate vocal, radio-friendly polish"
       },
       {
         "label": "Reggaeton",
-        "prompt": "reggaeton"
+        "prompt": "reggaeton, dembow rhythm, deep sub bass, rhythmic Spanish flow, bright synth hooks, sultry club energy"
       },
       {
         "label": "Salsa",
-        "prompt": "salsa"
+        "prompt": "salsa, congas and timbales, piano montuno, driving brass section, clave rhythm, call-and-response coro vocals"
       },
       {
         "label": "Bachata",
-        "prompt": "bachata"
+        "prompt": "bachata, intricate bright electric guitar arpeggios, bongo and güira rhythm, romantic sentimental vocal, Dominican sway"
       },
       {
         "label": "Bossa Nova",
-        "prompt": "bossa nova"
+        "prompt": "bossa nova, soft nylon-string guitar, gentle syncopated rhythm, hushed breathy vocal, subtle brushed drums, Brazilian sophistication"
       },
       {
         "label": "Samba",
-        "prompt": "samba"
+        "prompt": "samba, surdo, tamborim and cuíca percussion, cavaquinho, acoustic guitar, lively syncopated drive, Brazilian carnival joy"
       },
       {
         "label": "Tango",
-        "prompt": "tango"
+        "prompt": "tango, bandoneon, passionate violins, staccato piano, double bass, dramatic dynamic contrasts, smoky Buenos Aires mood"
       },
       {
         "label": "Flamenco",
-        "prompt": "flamenco"
+        "prompt": "flamenco, rasgueado nylon-string guitar, palmas handclaps, cajón, passionate cante jondo vocal, fiery Andalusian drama"
       },
       {
         "label": "Bolero",
-        "prompt": "bolero"
+        "prompt": "bolero, soft nylon guitar, bongos, gentle maracas, velvety romantic vocal, slow sentimental Latin elegance"
       },
       {
         "label": "Cumbia",
-        "prompt": "cumbia"
+        "prompt": "cumbia, guacharaca scrape, tumbao bass, accordion or synth melody, hypnotic gentle swing, Colombian dance groove"
       },
       {
         "label": "Latin Trap",
-        "prompt": "Latin trap"
+        "prompt": "Latin trap, booming 808 bass, rolling hi-hats, Spanish autotuned melodic flow, dark synth bells, street swagger"
       },
       {
         "label": "Latin House",
-        "prompt": "Latin house"
+        "prompt": "Latin house, driving four-on-the-floor kick, congas and timbales, brass stabs, Spanish vocal chants, tropical club energy"
       }
     ]
   },
@@ -929,51 +929,51 @@
     "styles": [
       {
         "label": "Afrobeat",
-        "prompt": "Afrobeat"
+        "prompt": "Afrobeat, polyrhythmic drums, interlocking guitar riffs, punchy horn section, hypnotic bass groove, call-and-response vocals, extended jam"
       },
       {
         "label": "Afrobeats",
-        "prompt": "Afrobeats"
+        "prompt": "Afrobeats, bouncy percussion, warm sub bass, melodic hooks, smooth melodic sung vocal, sunny Lagos club groove"
       },
       {
         "label": "Amapiano",
-        "prompt": "Amapiano"
+        "prompt": "Amapiano, log drum bass, shuffling hi-hats, soft jazzy piano chords, laid-back deep house groove, South African township feel"
       },
       {
         "label": "Highlife",
-        "prompt": "highlife"
+        "prompt": "highlife, bright interlocking palm-wine guitars, horn section, shuffling percussion, joyful West African dance groove"
       },
       {
         "label": "Afro Fusion",
-        "prompt": "Afro fusion"
+        "prompt": "Afro fusion, blended Afrobeats and soul, guitar riffs, rhythmic percussion, smooth melodic vocal, global crossover sound"
       },
       {
         "label": "Soukous",
-        "prompt": "soukous"
+        "prompt": "soukous, shimmering fast guitar lines, rolling bass, lively percussion, Congolese rumba dance groove, joyful vocal harmonies"
       },
       {
         "label": "Reggae",
-        "prompt": "roots reggae"
+        "prompt": "roots reggae, offbeat guitar skank, deep one-drop drums, warm melodic bass, organ bubble, laid-back conscious vocal"
       },
       {
         "label": "Dub",
-        "prompt": "dub reggae"
+        "prompt": "dub reggae, heavy sub bass, spacious echo and reverb effects, stripped one-drop drums, mixing-desk sound sculpting"
       },
       {
         "label": "Ska",
-        "prompt": "ska"
+        "prompt": "ska, upbeat offbeat guitar chops, walking bass, punchy horn section, fast danceable rhythm, cheerful energy"
       },
       {
         "label": "Dancehall",
-        "prompt": "dancehall"
+        "prompt": "dancehall, digital riddim, syncopated drums, deep bass, rhythmic Jamaican patois flow, sunny party energy"
       },
       {
         "label": "Soca",
-        "prompt": "soca"
+        "prompt": "soca, high-energy Caribbean carnival groove, driving drum machine, bright horn stabs, infectious chant vocal"
       },
       {
         "label": "Calypso",
-        "prompt": "calypso"
+        "prompt": "calypso, steel pan, upbeat acoustic guitar, hand percussion, witty storytelling vocal, sunny Trinidadian swing"
       }
     ]
   },
@@ -984,43 +984,43 @@
     "styles": [
       {
         "label": "Solo Piyano",
-        "prompt": "solo piano, neoclassical"
+        "prompt": "solo piano, neoclassical, expressive felted piano, delicate dynamics, simple lyrical melody, intimate close-miked room sound"
       },
       {
         "label": "Oda Müziği",
-        "prompt": "chamber music"
+        "prompt": "chamber music, small ensemble of strings and piano, intimate counterpoint, natural acoustic space, refined expressive phrasing"
       },
       {
         "label": "Yaylı Dörtlüsü",
-        "prompt": "string quartet"
+        "prompt": "string quartet, two violins, viola and cello, intimate interplay, expressive vibrato, warm natural hall resonance"
       },
       {
         "label": "Neoklasik",
-        "prompt": "neoclassical"
+        "prompt": "neoclassical, minimalist piano, soft strings, atmospheric textures, emotional slow-building motifs, cinematic stillness"
       },
       {
         "label": "Minimalist Klasik",
-        "prompt": "minimalist classical"
+        "prompt": "minimalist classical, repeating phase-shifting patterns, pulsing arpeggios, gradual process-based change, hypnotic clarity"
       },
       {
         "label": "Romantik Orkestra",
-        "prompt": "romantic orchestral music"
+        "prompt": "romantic orchestral music, sweeping strings, expressive horns, lyrical woodwinds, dramatic dynamic swells, 19th-century passion"
       },
       {
         "label": "Barok Esintili",
-        "prompt": "baroque-inspired classical"
+        "prompt": "baroque-inspired classical, harpsichord continuo, ornamented strings, contrapuntal lines, elegant terraced dynamics, period-style clarity"
       },
       {
         "label": "Modern Klasik",
-        "prompt": "contemporary classical"
+        "prompt": "contemporary classical, extended string techniques, rich modern harmony, expressive dissonance, deep hall resonance"
       },
       {
         "label": "Koro",
-        "prompt": "choral music"
+        "prompt": "choral music, layered a cappella voices, rich sacred harmony, reverberant cathedral space, soaring sustained phrases"
       },
       {
         "label": "Piyano ve Yaylılar",
-        "prompt": "piano and strings"
+        "prompt": "piano and strings, lyrical piano lead, warm cello and violin layers, emotional cinematic swells, intimate chamber balance"
       }
     ]
   },
@@ -1031,47 +1031,47 @@
     "styles": [
       {
         "label": "Epik Orkestral",
-        "prompt": "epic orchestral soundtrack"
+        "prompt": "epic orchestral soundtrack, thunderous taiko-style percussion, powerful brass, driving strings, massive choir, heroic crescendos"
       },
       {
         "label": "Duygusal Film Müziği",
-        "prompt": "emotional film score"
+        "prompt": "emotional film score, tender solo piano, sweeping strings, delicate woodwinds, slow heartfelt crescendo, intimate cinematic warmth"
       },
       {
         "label": "Gerilim",
-        "prompt": "suspense cinematic score"
+        "prompt": "suspense cinematic score, low string tremolos, dissonant stings, pulsing sub bass, sparse unsettling textures, tense slow build"
       },
       {
         "label": "Hybrid Orkestra",
-        "prompt": "hybrid orchestral electronic"
+        "prompt": "hybrid orchestral electronic, massive drums, pulsing synth bass, cinematic strings, glitchy risers, modern blockbuster power"
       },
       {
         "label": "Fantastik",
-        "prompt": "fantasy soundtrack"
+        "prompt": "fantasy soundtrack, soaring strings, flute and harp, magical chimes, adventurous brass, wondrous orchestral color"
       },
       {
         "label": "Bilimkurgu",
-        "prompt": "science fiction soundtrack"
+        "prompt": "science fiction soundtrack, evolving analog synths, long low drones, futuristic pulses, cold spacious textures, awe-inspiring scale"
       },
       {
         "label": "Oyun Müziği",
-        "prompt": "video game soundtrack"
+        "prompt": "video game soundtrack, looping thematic motifs, orchestral or chiptune-inspired layers, adventurous pulse, dynamic energy"
       },
       {
         "label": "Macera",
-        "prompt": "adventure orchestral score"
+        "prompt": "adventure orchestral score, bold brass fanfares, rhythmic strings, swashbuckling percussion, optimistic heroic momentum"
       },
       {
         "label": "Belgesel",
-        "prompt": "documentary underscore"
+        "prompt": "documentary underscore, subtle piano, warm sustained strings, gentle pulsing motifs, reflective non-intrusive mood"
       },
       {
         "label": "Fragman",
-        "prompt": "cinematic trailer music"
+        "prompt": "cinematic trailer music, massive braaam hits, rising tension risers, pounding percussion, epic choir, dramatic impact"
       },
       {
         "label": "Orkestral Pop",
-        "prompt": "orchestral pop"
+        "prompt": "orchestral pop, polished pop beat with string section, French horn, piano, soaring melodic vocal, cinematic pop grandeur"
       }
     ]
   },
@@ -1082,51 +1082,51 @@
     "styles": [
       {
         "label": "Ambient",
-        "prompt": "ambient soundscape"
+        "prompt": "ambient soundscape, slowly evolving synth pads, soft drones, spacious reverb, beatless floating atmosphere, gentle minimal movement"
       },
       {
         "label": "Dark Ambient",
-        "prompt": "dark ambient"
+        "prompt": "dark ambient, deep sub drones, eerie metallic textures, distant rumbles, cavernous reverb, ominous shadowy atmosphere"
       },
       {
         "label": "Drone",
-        "prompt": "drone ambient"
+        "prompt": "drone ambient, sustained long tones, slow harmonic shifts, subsonic warmth, meditative stillness, immersive hum"
       },
       {
         "label": "Space Ambient",
-        "prompt": "space ambient"
+        "prompt": "space ambient, vast shimmering pads, slow analog sweeps, cosmic reverb, weightless drifting texture, deep-space stillness"
       },
       {
         "label": "Chillout",
-        "prompt": "chillout"
+        "prompt": "chillout, soft downtempo beat, warm mellow pads, gentle acoustic guitar, relaxed sunset mood, smooth atmospheric groove"
       },
       {
         "label": "Lounge",
-        "prompt": "lounge"
+        "prompt": "lounge, smooth vibraphone, muted jazzy guitar, soft bossa-style beat, cocktail-bar elegance, easygoing sophisticated mood"
       },
       {
         "label": "Meditation",
-        "prompt": "meditation ambient"
+        "prompt": "meditation ambient, soft singing bowls, slow breathing pads, gentle chimes, serene spacious calm, no percussion"
       },
       {
         "label": "Nature Ambient",
-        "prompt": "nature ambient"
+        "prompt": "nature ambient, gentle field recordings of water and wind, soft pads, sparse piano notes, peaceful organic atmosphere"
       },
       {
         "label": "Piano Ambient",
-        "prompt": "piano ambient"
+        "prompt": "piano ambient, soft reverberant piano, sustained pad bed, long decay tails, tender slow melodies, quiet contemplative mood"
       },
       {
         "label": "Lo-fi",
-        "prompt": "lo-fi downtempo"
+        "prompt": "lo-fi, dusty vinyl crackle, mellow muffled drums, warm jazzy chords, tape wobble, cozy rainy-day mood"
       },
       {
         "label": "Sleep Ambient",
-        "prompt": "sleep ambient"
+        "prompt": "sleep ambient, extremely soft slow pads, gentle drifting tones, no percussion, warm low-frequency calm, lullaby stillness"
       },
       {
         "label": "Ethereal",
-        "prompt": "ethereal ambient"
+        "prompt": "ethereal ambient, shimmering choral pads, airy reverb vocals, celestial bell tones, floating otherworldly atmosphere"
       }
     ]
   },
@@ -1137,51 +1137,51 @@
     "styles": [
       {
         "label": "Balkan",
-        "prompt": "Balkan folk fusion"
+        "prompt": "Balkan folk fusion, brass band energy, accordion, clarinet, driving odd-meter dance rhythms, fiery virtuosic ornaments"
       },
       {
         "label": "Orta Doğu",
-        "prompt": "Middle Eastern acoustic fusion"
+        "prompt": "Middle Eastern acoustic fusion, oud, qanun, darbuka, frame drum, ornamented maqam melodies, warm hand-played groove"
       },
       {
         "label": "Akdeniz",
-        "prompt": "Mediterranean folk"
+        "prompt": "Mediterranean folk, nylon guitar, bouzouki-style plucked strings, hand percussion, sunny coastal warmth, lyrical modal melody"
       },
       {
         "label": "Celtic",
-        "prompt": "Celtic folk fusion"
+        "prompt": "Celtic folk fusion, fiddle, tin whistle, bodhrán, acoustic guitar, contemporary pulse, lilting energetic dance tunes"
       },
       {
         "label": "Nordic",
-        "prompt": "Nordic folk fusion"
+        "prompt": "Nordic folk fusion, nyckelharpa, kantele, droning fiddle, atmospheric pads, haunting vocal, misty forest mood"
       },
       {
         "label": "Kafkas",
-        "prompt": "Caucasian folk"
+        "prompt": "Caucasian folk, duduk, doli drum, zurna, accordion, energetic dance rhythms, modal melodies, proud mountain spirit"
       },
       {
         "label": "Hint Füzyon",
-        "prompt": "Indian classical fusion"
+        "prompt": "Indian raga fusion, sitar, tabla, tanpura, bansuri flute, folk-rooted modal melody, modern groove accompaniment"
       },
       {
         "label": "Flamenko Füzyon",
-        "prompt": "flamenco fusion"
+        "prompt": "flamenco fusion, rasgueado guitar, cajón, palmas, modern bass and synth touches, passionate vocal, contemporary Andalusian fire"
       },
       {
         "label": "Latin Folk",
-        "prompt": "Latin American folk"
+        "prompt": "Latin American folk, charango, quena flute, nylon guitar, bombo legüero, Andean melodies, warm earthy storytelling"
       },
       {
         "label": "Anadolu Füzyon",
-        "prompt": "Anatolian world fusion"
+        "prompt": "Anatolian world fusion, bağlama and synth pulses, ney, darbuka, modern bass, expansive modal melodies, cross-cultural groove"
       },
       {
         "label": "Çöl Blues",
-        "prompt": "desert blues"
+        "prompt": "desert blues, hypnotic Tuareg electric guitar riffs, call-and-response vocals, hand percussion, hypnotic rolling groove, Saharan dust"
       },
       {
         "label": "Fado",
-        "prompt": "Portuguese fado"
+        "prompt": "Portuguese fado, Portuguese guitar, nylon-string acoustic guitar, saudade-filled expressive vocal, intimate tavern atmosphere, melancholic longing"
       }
     ]
   },
@@ -1192,51 +1192,51 @@
     "styles": [
       {
         "label": "Art Rock",
-        "prompt": "art rock"
+        "prompt": "art rock, ambitious song structures, layered guitars and keyboards, dramatic dynamic shifts, theatrical vocal, conceptual intensity"
       },
       {
         "label": "Experimental Pop",
-        "prompt": "experimental pop"
+        "prompt": "experimental pop, unusual song structures, unconventional sound design, glitchy percussion, catchy melody in strange clothes"
       },
       {
         "label": "Avant-garde",
-        "prompt": "avant-garde music"
+        "prompt": "avant-garde music, unconventional harmony and rhythm, extended instrumental techniques, abrupt contrasts, boundary-pushing structure"
       },
       {
         "label": "Musique Concrète",
-        "prompt": "musique concrete"
+        "prompt": "musique concrete, manipulated field recordings, tape splices, abstract sound collage, found-sound textures, non-musical sources"
       },
       {
         "label": "Glitch",
-        "prompt": "glitch electronic"
+        "prompt": "glitch electronic, stuttering digital artifacts, clipped micro-edits, precise broken beats, clean clicky textures"
       },
       {
         "label": "Noise Ambient",
-        "prompt": "noise ambient"
+        "prompt": "noise ambient, layered distorted textures, slow feedback washes, harsh and soft noise bands, immersive abrasive drift"
       },
       {
         "label": "Post Industrial",
-        "prompt": "post-industrial electronic"
+        "prompt": "post-industrial electronic, mechanical rhythms, harsh synth textures, dark processed vocals, abrasive metallic atmosphere"
       },
       {
         "label": "Electroacoustic",
-        "prompt": "electroacoustic composition"
+        "prompt": "electroacoustic composition, processed instrument recordings, spatialized sound design, evolving textures, acousmatic depth"
       },
       {
         "label": "Math Rock",
-        "prompt": "math rock"
+        "prompt": "math rock, intricate tapped guitar patterns, shifting odd time signatures, angular riffs, tight interlocking drums"
       },
       {
         "label": "Math Pop",
-        "prompt": "math pop"
+        "prompt": "math pop, shifting rhythms, intricate clean guitar loops, bright melodic hooks, playful off-kilter groove, tight drumming"
       },
       {
         "label": "Chamber Folk",
-        "prompt": "chamber folk"
+        "prompt": "chamber folk, acoustic guitar with cello and violin, soft piano, intimate whispered vocal, delicate baroque-folk arrangement"
       },
       {
         "label": "Spoken Word",
-        "prompt": "spoken word with minimal music"
+        "prompt": "spoken word with minimal music, expressive poetic recitation, sparse atmospheric pads, subtle piano, intimate close-miked voice"
       }
     ]
   }

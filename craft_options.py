@@ -138,14 +138,40 @@ def dynamics_text(energy: dict) -> str:
     return 'Dynamics: ' + ', '.join(parts) if parts else ''
 
 
+def _clauses(text) -> list[str]:
+    return [c.strip() for c in str(text or '').split(',') if c.strip()]
+
+
+def _fit(text, spare, budget=145) -> str:
+    """Birinci cümleciği (türün adı) her zaman tutar; ayrıntıları ikinci türe yer kalacak kadar ekler."""
+    kept: list[str] = []
+    for clause in _clauses(text):
+        if kept and len(', '.join(kept + [clause])) + spare > budget:
+            break
+        kept.append(clause)
+    return ', '.join(kept)
+
+
 def fusion_genre(primary: str, fusion: str, ratio=None) -> str:
-    """Birinci türün payı ratio (0-100). Pay verilmezse eski, kontrollü füzyon ifadesi kullanılır."""
+    """Birinci türün payı ratio (0-100). Pay verilmezse eski, kontrollü füzyon ifadesi kullanılır.
+
+    Alt türlerin tarifleri uzun olduğu için ikinci türden yalnızca adı alınır; öncü türün tarifi
+    ikinci türün cümlesine yer bırakacak kadar kısaltılır. Böylece füzyon, 145 karakterlik tür
+    bölümünde kesilmez."""
+    first, second = _clauses(primary)[:1] or [str(primary or '')], _clauses(fusion)[:1] or [str(fusion or '')]
+    first, second = first[0], second[0]
     if ratio is None or 60 <= ratio < 85:
-        return f'{primary}; controlled fusion with {fusion}; preserve the primary genre identity'
+        tail = f'; controlled fusion with {second}; preserve the primary genre identity'
+        return f'{_fit(primary, len(tail))}{tail}'
     if ratio >= 85:
-        return f'{primary}; subtle touches of {fusion}; preserve the primary genre identity'
+        tail = f'; subtle touches of {second}; preserve the primary genre identity'
+        return f'{_fit(primary, len(tail))}{tail}'
     if ratio >= 40:
-        return f'{primary}; equal blend with {fusion}; give both genres equal weight'
+        tail = f'; equal blend with {second}; give both genres equal weight'
+        return f'{_fit(primary, len(tail))}{tail}'
     if ratio >= 15:
-        return f'{fusion} as the lead genre; {primary} as a secondary flavor'
-    return f'{fusion}; subtle touches of {primary}'
+        tail = f' as the lead genre; {first} as a secondary flavor'
+        return f'{_fit(fusion, len(tail))}{tail}'
+    tail = f'; subtle touches of {first}'
+    return f'{_fit(fusion, len(tail))}{tail}'
+

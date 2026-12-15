@@ -492,6 +492,10 @@ def build_prompts(genre: str, rhythm: str, bpm: int, instruments: str, mood: str
     excluded = list(dict.fromkeys([*forbidden_instruments(brief), *(excluded or ())]))
     if excluded:
         instruments = filter_instruments(instruments, excluded)
+        # Alt tür tarifleri enstrüman sayar (ör. "808 bass, piano"); türün adı kalır, ayrıntılar süzülür.
+        genre_parts = [part.strip() for part in genre.split(",") if part.strip()]
+        if genre_parts:
+            genre = ", ".join([genre_parts[0], *(part for part in genre_parts[1:] if not is_blocked(part, excluded))])
         production, extra, mix_chain = (scrub_excluded(value, excluded, ",") for value in (production, extra, mix_chain))
         arrangement = scrub_excluded(arrangement, excluded)
         if song_traffic:

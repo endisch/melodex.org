@@ -53,7 +53,7 @@ class MelodexIntegrationTests(unittest.TestCase):
         for hook in ('data-design="Stüdyo"', 'mx-theme-picker', 'data-motion-toggle', 'data-generate', 'data-results',
                      'data-brief', 'data-tempo', 'data-vocal', 'data-rhythm', 'data-other-genre', 'data-fusion',
                      'data-genres', 'data-audio-canvas', 'mx-studio-v2', 'data-rail="3"', 'data-step="3"',
-                     'data-instrument-groups', 'data-instrument-mode="avoid"', 'data-instruments-only', 'data-summary-instruments'):
+                     'data-instrument-groups="use"', 'data-instrument-groups="avoid"', 'data-pick-tab="sub"', 'data-pick-tab="use"', 'data-pick-tab="avoid"', 'data-instruments-only', 'data-summary-instruments'):
             self.assertIn(hook, html)
         for theme in ('Stüdyo', 'Akış', 'İmza'):
             self.assertIn('<option value="%s">' % theme, html)
