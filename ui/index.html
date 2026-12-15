@@ -8,7 +8,7 @@
 <title>Melodex Aranjman Stüdyosu</title>
 <link rel="icon" type="image/svg+xml" href="/assets/melodex-sembol.svg">
 <link rel="stylesheet" href="/fonts.css?v=2.0.0">
-<link rel="stylesheet" href="/mais.css?v=2.1.0">
+<link rel="stylesheet" href="/mais.css?v=2.1.1">
 </head>
 <body>
 <div id="melodex-designs" aria-label="Melodex aranjman stüdyosu" data-previous-label="Önceki tasarım" data-next-label="Sonraki tasarım">
@@ -65,23 +65,46 @@
             <div class="mx-field-title"><span>Bir tarz seç</span><span class="mx-small">Bir başlangıç seç veya aşağıdan ara</span></div>
             <div class="mx-chips" data-genres role="group" aria-label="Müzik tarzı"><button class="mx-chip" type="button" aria-pressed="true">Fikre göre</button><button class="mx-chip" type="button" aria-pressed="false">Türkçe pop</button><button class="mx-chip" type="button" aria-pressed="false">Arabesk</button><button class="mx-chip" type="button" aria-pressed="false">Akustik</button><button class="mx-chip" type="button" aria-pressed="false">Soft rock</button><button class="mx-chip" type="button" aria-pressed="false">Anadolu rock</button><button class="mx-chip" type="button" aria-pressed="false">Türkü</button><button class="mx-chip" type="button" aria-pressed="false">Jazz</button><button class="mx-chip" type="button" aria-pressed="false">Hip-hop</button><button class="mx-chip" type="button" aria-pressed="false">Elektronik</button><button class="mx-chip" type="button" aria-pressed="false">Metal</button><button class="mx-chip" type="button" aria-pressed="false">Klasik / Neoklasik</button><button class="mx-chip" type="button" aria-pressed="false">Sinematik</button><button class="mx-chip" type="button" aria-pressed="false">Ambient</button><button class="mx-chip" type="button" aria-pressed="false">R&amp;B</button><button class="mx-chip" type="button" aria-pressed="false">Latin pop</button></div>
 
-            <section class="mx-instruments" data-instruments aria-labelledby="studio-instruments-title">
-              <div class="mx-field-title"><span id="studio-instruments-title">Enstrümanlar</span><button type="button" class="mx-quiet" data-instruments-clear hidden>Seçimi temizle</button></div>
-              <p class="mx-input-help mx-instruments-help">İstersen kullanılacak ve istemediğin enstrümanları kendin seç. Hiçbirini seçmezsen senin için biz öneririz.</p>
-              <div class="mx-segment" role="group" aria-label="Seçim türü">
-                <button type="button" aria-pressed="true" data-instrument-mode="use"><i data-lucide="check" aria-hidden="true"></i> Kullanılsın</button>
-                <button type="button" aria-pressed="false" data-instrument-mode="avoid"><i data-lucide="ban" aria-hidden="true"></i> Olmasın</button>
+            <section class="mx-pick" data-pick aria-labelledby="studio-pick-title">
+              <div class="mx-field-title"><span id="studio-pick-title">Alt tür ve enstrümanlar</span><button type="button" class="mx-quiet" data-instruments-clear hidden>Enstrüman seçimini temizle</button></div>
+              <p class="mx-input-help">Üç ayrı sayfa var: alt tür, mutlaka olsun ve hariç kalsın. Hiçbirini seçmezsen senin için biz öneririz.</p>
+              <div class="mx-tabs" role="tablist" aria-label="Seçim sayfaları">
+                <button type="button" class="mx-tab" role="tab" id="studio-tab-sub" aria-selected="true" aria-controls="studio-page-sub" data-pick-tab="sub"><i data-lucide="layers" aria-hidden="true"></i><span>Alt türler</span><em data-pick-count="sub" hidden></em></button>
+                <button type="button" class="mx-tab" role="tab" id="studio-tab-use" aria-selected="false" aria-controls="studio-page-use" tabindex="-1" data-pick-tab="use"><i data-lucide="check" aria-hidden="true"></i><span>Mutlaka olsun</span><em data-pick-count="use" hidden></em></button>
+                <button type="button" class="mx-tab mx-tab-avoid" role="tab" id="studio-tab-avoid" aria-selected="false" aria-controls="studio-page-avoid" tabindex="-1" data-pick-tab="avoid"><i data-lucide="ban" aria-hidden="true"></i><span>Hariç kalsın</span><em data-pick-count="avoid" hidden></em></button>
               </div>
-              <div class="mx-instrument-groups" data-instrument-groups></div>
-              <label class="mx-check"><input type="checkbox" data-instruments-only disabled> <span>Yalnızca seçtiklerimi kullan</span></label>
-              <p class="mx-small mx-instruments-note" data-instruments-note aria-live="polite">Bir enstrümana dokunarak seçersin; yeniden dokunursan seçim kalkar.</p>
+
+              <div class="mx-pick-page" role="tabpanel" id="studio-page-sub" aria-labelledby="studio-tab-sub" data-pick-page="sub">
+                <p class="mx-pick-lead">Üstteki hızlı tarzın içinden daha belirli bir alt tür seçebilirsin. Seçmezsen hızlı seçimin kullanılır.</p>
+                <label class="mx-inline-label" for="studio-sub-search">Alt türlerde ara</label>
+                <input type="search" id="studio-sub-search" data-sub-search placeholder="Örnek: darkwave, arabesk, bossa nova" autocomplete="off">
+                <div class="mx-sub-families" data-sub-families role="group" aria-label="Tür ailesi"></div>
+                <div class="mx-chips mx-sub-list" data-sub-list role="group" aria-label="Alt türler"></div>
+                <p class="mx-small" data-sub-count aria-live="polite"></p>
+                <div class="mx-sub-selected" data-sub-selected hidden><span data-sub-selected-text></span><button type="button" class="mx-quiet" data-sub-clear>Alt türü kaldır</button></div>
+                <select data-other-genre hidden aria-hidden="true" tabindex="-1"><option value="">Seçili tarzı kullan</option></select>
+              </div>
+
+              <div class="mx-pick-page" role="tabpanel" id="studio-page-use" aria-labelledby="studio-tab-use" data-pick-page="use" hidden>
+                <p class="mx-pick-lead">Şarkıda mutlaka duymak istediğin enstrümanlara dokun. Yeniden dokunursan seçim kalkar.</p>
+                <div class="mx-instrument-groups" data-instrument-groups="use"></div>
+                <label class="mx-check"><input type="checkbox" data-instruments-only disabled> <span>Yalnızca seçtiklerimi kullan</span></label>
+                <p class="mx-small mx-instruments-note" data-pick-note="use" aria-live="polite"></p>
+              </div>
+
+              <div class="mx-pick-page mx-pick-avoid" role="tabpanel" id="studio-page-avoid" aria-labelledby="studio-tab-avoid" data-pick-page="avoid" hidden>
+                <p class="mx-pick-lead">Şarkıda hiç duymak istemediğin enstrümanlara dokun. Bunlar hiçbir bölümde kullanılmaz.</p>
+                <div class="mx-instrument-groups" data-instrument-groups="avoid"></div>
+                <p class="mx-small mx-instruments-note" data-pick-note="avoid" aria-live="polite"></p>
+              </div>
+
+              <p class="mx-small mx-pick-recap" data-pick-recap aria-live="polite"></p>
             </section>
 
             <details class="mx-advanced"><summary><span>Tempo ve vokali kendim seçeyim</span><span class="mx-small">İsteğe bağlı</span></summary>
               <div class="mx-field-title"><label for="studio-tempo">Tempo</label><span><output data-tempo-value>96</output> BPM</span></div><input type="range" id="studio-tempo" min="50" max="180" value="96" data-tempo>
               <div class="mx-field-title"><label for="studio-vocal">Vokal</label></div><select id="studio-vocal" data-vocal><option value="" selected>Fikre göre seç</option><option>Kadın vokal</option><option>Erkek vokal</option><option>Enstrümantal</option></select>
               <div class="mx-field-title"><label for="studio-rhythm">Ritim</label><button type="button" class="mx-quiet" data-rhythm-play>Ritmi dinle</button></div><select id="studio-rhythm" data-rhythm></select>
-              <div class="mx-field-title"><label for="studio-other-genre">Diğer tarzlar</label></div><select id="studio-other-genre" data-other-genre><option value="">Seçili tarzı kullan</option></select>
               <div class="mx-field-title"><label for="studio-fusion">İkinci tarz isteğe bağlı</label></div><select id="studio-fusion" data-fusion><option value="">Füzyon kullanma</option></select>
             </details>
 
@@ -129,8 +152,9 @@
 
 <script src="/assets/lucide.min.js"></script>
 <script src="/studio-audio.js?v=2.0.0"></script>
-<script src="/craft.js?v=2.1.0"></script>
-<script src="/main.js?v=2.1.0"></script>
+<script src="/picker.js?v=2.1.1"></script>
+  <script src="/craft.js?v=2.1.1"></script>
+<script src="/main.js?v=2.1.1"></script>
 
 <dialog class="mx-whatsnew" data-whatsnew aria-labelledby="mx-whatsnew-title">
   <form method="dialog" class="mx-whatsnew-card">

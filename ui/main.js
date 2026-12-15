@@ -2,7 +2,7 @@
   'use strict';
   const root=document.getElementById('melodex-designs');
   const views=[...root.querySelectorAll('[data-design]')];
-  const state={presets:{},instrumentGroups:[],instrumentUse:new Set(),instrumentAvoid:new Set(),instrumentMode:'use',audio:null,plan:null,selected:null,additions:new Set(),result:null,tab:'style',ready:false,recording:false,recorder:null,stream:null,chunks:[],rhythmAudio:null,recordTimer:null,sourceUrl:null,busy:false,theme:'Stüdyo'};
+  const state={presets:{},instrumentGroups:[],instrumentUse:new Set(),instrumentAvoid:new Set(),audio:null,plan:null,selected:null,additions:new Set(),result:null,tab:'style',ready:false,recording:false,recorder:null,stream:null,chunks:[],rhythmAudio:null,recordTimer:null,sourceUrl:null,busy:false,theme:'Stüdyo'};
   const genres={'Türkçe pop':'contemporary Turkish pop','Soft rock':'soft rock, adult contemporary','Akustik':'acoustic music, organic unplugged arrangement','Elektronik':'electronic pop, melodic house','Lo-fi':'lo-fi soul, downtempo','Sinematik':'cinematic soundtrack','Anadolu rock':'Anatolian rock, psychedelic folk rock','Türkü':'Anatolian folk, contemporary Turkish folk','Arabesk':'Turkish arabesque, dramatic orchestral pop','Fantezi':'Turkish fantezi, orchestral popular music','Karadeniz':'Turkish Black Sea folk, horon','Roman / Karşılama':'Turkish Roman dance, contemporary karsilama','Jazz':'contemporary jazz','Blues':'contemporary blues','Hip-hop':'modern hip-hop','Trap':'melodic trap','R&B':'contemporary R&B','Rock':'contemporary rock','Metal':'modern heavy metal','Klasik / Neoklasik':'contemporary neoclassical','Enstrümantal':'instrumental composition, melodic lead instruments','Latin pop':'Latin pop','Reggae':'roots reggae','Synthwave':'retro synthwave','Ambient':'ambient soundscape'};
   const genreRhythms={'Türkçe pop':'Turkish Pop / 4-4','Soft rock':'Soft Rock / 4-4','Akustik':'Acoustic Pop / 4-4','Elektronik':'Elektronik / House / 4-4','Lo-fi':'Lo-fi / 4-4','Sinematik':'Ambient / Serbest'};
   const examples=['Hüzünlü ama ağır olmayan bir pop şarkısı istiyorum. Gitarlar sıcak duyulsun. Kadın vokal sakin başlasın, nakaratta biraz güçlensin.','Sakin bir akustik şarkı. Parmakla çalınan gitar, yumuşak erkek vokal ve hafif perküsyon olsun. Sözlerde biraz özlem, biraz umut var.','Gece şehirde yürürken dinlenecek bir elektronik şarkı. Derin bas, sade ritim ve atmosferik dokular olsun.'];
@@ -16,31 +16,10 @@
   function choice(w){return w.querySelector('[data-other-genre]')?.value||w.querySelector('[data-genres] [aria-pressed=true]')?.textContent.trim()||'Fikre göre';}
   function form(w){return {...baseForm(w),...(window.melodexCraft?.fields(w)||{})};}
   function baseForm(w){const rhythm=w.querySelector('[data-rhythm]')?.value||genreRhythms[choice(w)]||'Pop / 4-4';const preset=state.presets[rhythm]||[100,'0,8','4,12','0,2,4,6,8,10,12,14',16];const bpm=Number(w.querySelector('[data-tempo]').value);return {brief:w.querySelector('[data-brief]').value.trim(),lyrics:w.querySelector('[id$="-lyrics"]')?.value.trim()||'',genre:choice(w)==='Fikre göre'?'':genres[choice(w)]||choice(w),fusion_genre:genres[w.querySelector('[data-fusion]')?.value]||'',rhythm,target_bpm:bpm,source_bpm:state.audio?.source_bpm||bpm,vocal_choice:w.querySelector('[data-vocal]').value,auto_technical:true,line_cues:false,auto_tempo:w.dataset.tempoEdited!=='true'&&!state.audio,auto_rhythm:w.dataset.rhythmEdited!=='true',kick:preset[1],snare:preset[2],hat:preset[3],pattern_steps:preset[4]||16,swing:0,drums_level:24,preserve:'Dengeli',creativity:'Dengeli',instruments_use:[...state.instrumentUse],instruments_avoid:[...state.instrumentAvoid],instruments_only:Boolean(w.querySelector('[data-instruments-only]')?.checked)&&state.instrumentUse.size>0};}
-  function update(w){const bpm=w.querySelector('[data-tempo]').value;w.querySelector('[data-tempo-value]').textContent=bpm;w.querySelectorAll('[data-summary-tempo]').forEach(n=>n.textContent=bpm);w.querySelectorAll('[data-summary-genre]').forEach(n=>n.textContent=choice(w));w.querySelectorAll('[data-summary-vocal]').forEach(n=>n.textContent=w.querySelector('[data-vocal]').value||'Fikrine göre');const use=[...state.instrumentUse],avoid=[...state.instrumentAvoid],onlyBox=w.querySelector('[data-instruments-only]')?.checked&&use.length;w.querySelectorAll('[data-summary-instruments]').forEach(n=>n.textContent=!use.length&&!avoid.length?'Öneriye göre':[use.length?(onlyBox?'Yalnızca ':'')+shortList(use):'',avoid.length?'Hariç: '+shortList(avoid):''].filter(Boolean).join(' · '));window.melodexCraft?.refresh(w);}
+  function update(w){const bpm=w.querySelector('[data-tempo]').value;w.querySelector('[data-tempo-value]').textContent=bpm;w.querySelectorAll('[data-summary-tempo]').forEach(n=>n.textContent=bpm);w.querySelectorAll('[data-summary-genre]').forEach(n=>n.textContent=choice(w));w.querySelectorAll('[data-summary-vocal]').forEach(n=>n.textContent=w.querySelector('[data-vocal]').value||'Fikrine göre');const use=[...state.instrumentUse],avoid=[...state.instrumentAvoid],onlyBox=w.querySelector('[data-instruments-only]')?.checked&&use.length;w.querySelectorAll('[data-summary-instruments]').forEach(n=>n.textContent=!use.length&&!avoid.length?'Öneriye göre':[use.length?(onlyBox?'Yalnızca ':'')+shortList(use):'',avoid.length?'Hariç: '+shortList(avoid):''].filter(Boolean).join(' · '));window.melodexPicker?.paint(w);window.melodexCraft?.refresh(w);}
   const instrumentLabel=id=>{for(const group of state.instrumentGroups){const item=group.items.find(i=>i.id===id);if(item)return item.label;}return id;};
   const shortList=(ids,max=2)=>{const names=ids.map(instrumentLabel);return names.slice(0,max).join(', ')+(names.length>max?' +'+(names.length-max):'');};
-  function syncInstruments(w){
-    w.querySelectorAll('[data-instrument-id]').forEach(button=>{const id=button.dataset.instrumentId;const mark=state.instrumentUse.has(id)?'use':state.instrumentAvoid.has(id)?'avoid':'';if(mark)button.dataset.state=mark;else delete button.dataset.state;button.setAttribute('aria-pressed',String(Boolean(mark)));button.setAttribute('aria-label',button.dataset.label+(mark==='use'?', kullanılacak':mark==='avoid'?', olmayacak':''));});
-    const only=w.querySelector('[data-instruments-only]');if(only){only.disabled=state.instrumentUse.size===0;if(only.disabled)only.checked=false;}
-    const clear=w.querySelector('[data-instruments-clear]');if(clear)clear.hidden=!state.instrumentUse.size&&!state.instrumentAvoid.size;
-    const note=w.querySelector('[data-instruments-note]');
-    if(note){const use=state.instrumentUse.size,avoid=state.instrumentAvoid.size;note.textContent=!use&&!avoid?'Bir enstrümana dokunarak seçersin; yeniden dokunursan seçim kalkar.':[use?use+' enstrüman kullanılacak':'',avoid?avoid+' enstrüman olmayacak':''].filter(Boolean).join(', ')+(only&&only.checked?'. Başka enstrüman eklenmez.':'.');}
-  }
-  function renderInstruments(w){
-    const host=w.querySelector('[data-instrument-groups]');if(!host)return;host.replaceChildren();
-    state.instrumentGroups.forEach(group=>{
-      const box=document.createElement('div');box.className='mx-instrument-group';box.setAttribute('role','group');box.setAttribute('aria-label',group.label);
-      const title=document.createElement('h3');title.textContent=group.label;const row=document.createElement('div');row.className='mx-chips';
-      group.items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='mx-chip';button.dataset.instrumentId=item.id;button.dataset.label=item.label;button.setAttribute('aria-pressed','false');const text=document.createElement('span');text.className='mx-chip-text';text.textContent=item.label;button.appendChild(text);row.appendChild(button);});
-      box.append(title,row);host.appendChild(box);
-    });
-    syncInstruments(w);
-  }
-  function pickInstrument(w,id){
-    const mode=state.instrumentMode,own=mode==='use'?state.instrumentUse:state.instrumentAvoid,other=mode==='use'?state.instrumentAvoid:state.instrumentUse;
-    if(own.has(id))own.delete(id);else{own.add(id);other.delete(id);}
-    syncInstruments(w);invalidate(w);update(w);
-  }
+  function syncInstruments(w){window.melodexPicker?.paint(w);}
   function invalidate(w){state.plan=null;state.selected=null;state.result=null;state.additions.clear();w.querySelector('[data-results]').hidden=true;step(w,1);feedback(w,'');}
   async function api(action,data={}){const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'same-origin'});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||'İşlem tamamlanamadı. Yeniden deneyebilirsin.');return result;}
   function setBusy(value,w){state.busy=value;views.forEach(view=>view.querySelector('[data-generate]').disabled=value||!state.ready||state.recording);w.querySelector('[data-generate]').setAttribute('aria-busy',String(value));}
@@ -110,7 +89,7 @@
   views.forEach((w,index)=>{
     w.querySelector('[data-generate]').disabled=true;w.querySelector('[data-tempo]').min='40';w.querySelector('[data-tempo]').max='240';
     w.querySelectorAll('.mx-theme-picker').forEach(n=>n.addEventListener('change',()=>changeTheme(n.value)));
-    w.querySelectorAll('[data-genres] button').forEach(button=>button.addEventListener('click',()=>{w.querySelectorAll('[data-genres] button').forEach(n=>n.setAttribute('aria-pressed',String(n===button)));if(w.querySelector('[data-other-genre]'))w.querySelector('[data-other-genre]').value='';if(w.querySelector('[data-genre-search]'))w.querySelector('[data-genre-search]').value='';if(w.querySelector('[data-genre-family]'))w.querySelector('[data-genre-family]').value='';fillGenreOptions(w);const rhythm=w.querySelector('[data-rhythm]');if(rhythm&&w.dataset.rhythmEdited!=='true')rhythm.value=genreRhythms[button.textContent.trim()]||'Pop / 4-4';invalidate(w);update(w);}));
+    w.querySelectorAll('[data-genres] button').forEach(button=>button.addEventListener('click',()=>{w.querySelectorAll('[data-genres] button').forEach(n=>n.setAttribute('aria-pressed',String(n===button)));if(w.querySelector('[data-other-genre]'))w.querySelector('[data-other-genre]').value='';const rhythm=w.querySelector('[data-rhythm]');if(rhythm&&w.dataset.rhythmEdited!=='true')rhythm.value=genreRhythms[button.textContent.trim()]||'Pop / 4-4';invalidate(w);update(w);}));
     w.querySelector('[data-tempo]').addEventListener('input',()=>{w.dataset.tempoEdited='true';update(w);invalidate(w)});w.querySelector('[data-vocal]').addEventListener('change',()=>{update(w);invalidate(w)});
     w.querySelectorAll('[data-example]').forEach((button,i)=>button.addEventListener('click',()=>{w.querySelector('[data-brief]').value=examples[(index+i)%examples.length];invalidate(w);feedback(w,'Örneği kendi şarkına göre değiştirebilirsin.');}));
     w.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{if(state.recording)return feedback(w,'Önce kaydı bitir.',true);w.querySelectorAll('[data-mode]').forEach(n=>n.setAttribute('aria-pressed',String(n===button)));w.querySelectorAll('[data-mode-panel]').forEach(n=>n.hidden=n.dataset.modePanel!==button.dataset.mode);invalidate(w);}));
@@ -119,8 +98,6 @@
     w.querySelectorAll('[data-source-preview]').forEach(button=>button.addEventListener('click',async()=>{if(!state.sourceUrl)return;try{stopRhythm();window.melodexAudio?.stop();state.rhythmAudio=new Audio(state.sourceUrl);await state.rhythmAudio.play();}catch(error){feedback(w,error.message,true)}}));
     w.querySelectorAll('[data-clear-source]').forEach(button=>button.addEventListener('click',()=>clearSource(w)));
     w.querySelector('[data-generate]').addEventListener('click',()=>prepare(w));
-    w.querySelectorAll('[data-instrument-mode]').forEach(button=>button.addEventListener('click',()=>{state.instrumentMode=button.dataset.instrumentMode;w.querySelectorAll('[data-instrument-mode]').forEach(n=>n.setAttribute('aria-pressed',String(n===button)));}));
-    w.querySelector('[data-instrument-groups]')?.addEventListener('click',event=>{const button=event.target.closest('[data-instrument-id]');if(button)pickInstrument(w,button.dataset.instrumentId);});
     w.querySelector('[data-instruments-only]')?.addEventListener('change',()=>{syncInstruments(w);invalidate(w);update(w);});
     w.querySelector('[data-instruments-clear]')?.addEventListener('click',()=>{state.instrumentUse.clear();state.instrumentAvoid.clear();syncInstruments(w);invalidate(w);update(w);});
     w.querySelectorAll('[data-rhythm-play]').forEach(button=>button.addEventListener('click',async()=>{try{await previewRhythm(w)}catch(error){feedback(w,error.message,true)}}));
@@ -131,16 +108,11 @@
     w.querySelector('[data-record]')?.addEventListener('click',()=>toggleRecord(w));update(w);
   });
   const genreSearchText=value=>String(value).toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'');
-  function fillGenreOptions(w,family='',selected=''){
-    const group=state.genreGroups?.find(g=>g.id===family),all=group?group.styles:(state.allGenres||[]);
-    const query=genreSearchText(w.querySelector('[data-genre-search]')?.value||'');
-    const available=all.filter(item=>genreSearchText(item.label+' '+item.prompt).includes(query));
+  function fillGenreOptions(w,selected=''){
     const select=w.querySelector('[data-other-genre]');select.replaceChildren();
-    const first=document.createElement('option');first.value='';first.textContent='Hızlı seçimimi kullan';select.appendChild(first);
-    if(selected&&!available.some(item=>item.label===selected)){const retained=document.createElement('option');retained.value=selected;retained.textContent='Seçili '+selected;select.appendChild(retained);}
-    available.forEach(item=>{const option=document.createElement('option');option.value=item.label;option.textContent=item.label;select.appendChild(option);});
+    const first=document.createElement('option');first.value='';first.textContent='Seçili tarzı kullan';select.appendChild(first);
+    (state.allGenres||[]).forEach(item=>{const option=document.createElement('option');option.value=item.label;option.textContent=item.label;select.appendChild(option);});
     select.value=selected;
-    const help=w.querySelector('[data-genre-help]');if(help)help.textContent=available.length+' tarz'+(group?' '+group.label+' ailesinde':'')+(query?' aramanla eşleşiyor':'. Alt türden seçebilir veya arayabilirsin.');
   }
   async function boot(){try{
     const result=await api('bootstrap');state.presets=result.presets;state.genreGroups=result.genre_groups||[];state.instrumentGroups=result.instrument_groups||[];
@@ -148,20 +120,7 @@
     state.genreGroups.forEach(group=>group.styles.forEach(item=>{unique.set(item.label.toLocaleLowerCase('tr'),item);genres[item.label]=item.prompt;}));
     state.allGenres=[...unique.values()].sort((a,b)=>a.label.localeCompare(b.label,'tr'));
     views.forEach(w=>{
-      renderInstruments(w);
-      const sub=w.querySelector('[data-other-genre]'),heading=sub.previousElementSibling;
-      heading.querySelector('label').textContent='Alt tür';
-      const familyTitle=document.createElement('div');familyTitle.className='mx-field-title';const label=document.createElement('label');label.textContent='Tür ailesi';label.htmlFor=w.dataset.design+'-genre-family';familyTitle.appendChild(label);
-      const family=document.createElement('select');family.id=label.htmlFor;family.dataset.genreFamily='';family.setAttribute('aria-label','Tür ailesi');
-      const all=document.createElement('option');all.value='';all.textContent='Tüm tür aileleri';family.appendChild(all);
-      state.genreGroups.forEach(group=>{const option=document.createElement('option');option.value=group.id;option.textContent=group.label+' '+group.styles.length+' alt tür';family.appendChild(option);});
-      const help=document.createElement('p');help.className='mx-small';help.dataset.genreHelp='';
-      const searchTitle=document.createElement('label');searchTitle.className='mx-inline-label mx-genre-search-title';searchTitle.htmlFor='genre-search';searchTitle.textContent=state.allGenres.length+' tarz içinde ara';
-      const search=document.createElement('input');search.type='search';search.id='genre-search';search.dataset.genreSearch='';search.placeholder='Örnek: darkwave, arabesk, bossa nova';search.autocomplete='off';
-      help.setAttribute('aria-live','polite');
-      w.querySelector('[data-genres]').after(searchTitle,search,familyTitle,family,heading,sub,help);fillGenreOptions(w);
-      search.addEventListener('input',()=>fillGenreOptions(w,family.value,sub.value));
-      family.addEventListener('change',()=>{fillGenreOptions(w,family.value,sub.value);});
+      fillGenreOptions(w);window.melodexPicker?.init(w,{state,invalidate,update});
       const fusion=w.querySelector('[data-fusion]');fusion.replaceChildren(fusion.options[0]);state.allGenres.forEach(item=>{const option=document.createElement('option');option.value=item.label;option.textContent=item.label;fusion.appendChild(option);});
       w.querySelectorAll('[data-rhythm]').forEach(select=>{Object.keys(state.presets).forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option)});select.value=genreRhythms[choice(w)]||'Pop / 4-4';});
     });

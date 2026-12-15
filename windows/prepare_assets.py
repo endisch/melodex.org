@@ -17,7 +17,7 @@ for needed in ('letters/0.png', 'letters/6.png', 'letter-metrics.json'):
     assert (ASSETS / needed).exists(), f'windows/assets/{needed} eksik: yerel açılış harfleri depoda bulunmalı.'
 UI = HERE / 'desktop_ui/ui'
 UI.mkdir(parents=True, exist_ok=True)
-for name in ('index.html', 'fonts.css', 'mais.css', 'shell.js', 'main.js', 'craft.js', 'studio-audio.js', 'genres.json', 'genre-catalogue.json'):
+for name in ('index.html', 'fonts.css', 'mais.css', 'shell.js', 'main.js', 'picker.js', 'craft.js', 'studio-audio.js', 'genres.json', 'genre-catalogue.json'):
     shutil.copy2(ROOT / 'ui' / name, UI / name)
 shutil.copytree(ROOT / 'ui/assets', UI / 'assets', dirs_exist_ok=True)
 # Yazı tipleri (Cormorant Garamond, Space Grotesk, JetBrains Mono; SIL OFL) ui/assets/fonts içinde gelir.
