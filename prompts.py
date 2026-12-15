@@ -354,30 +354,197 @@ def texture_family(genre: str = "", instruments: str = "", production: str = "")
     return "band"
 
 
+TEXTURE_FILLS = {
+    "band": "short breath and a snare fill",
+    "acoustic": "short breath and a light percussion fill",
+    "folk": "short breath and a hand-percussion fill",
+    "arabesk": "dramatic string rise and a darbuka fill",
+    "rap": "bar-ending drum stop and a one-beat vocal pickup",
+    "electronic": "filtered riser and a snare roll",
+    "ambient": "slow swell and a rising filter sweep",
+    "rock": "short breath and a drum fill",
+    "orchestral": "string crescendo and a timpani roll",
+}
+
+_BUILD = re.compile(r"\b(?:lift\w*|rise|rising|build\w*|crescendo|swell\w*)\b", re.I)
+_LOUD = re.compile(r"\b(?:open\w*|anthem\w*|belt\w*|soar\w*|powerful|projection|full-voiced)\b", re.I)
+_QUIET = re.compile(r"\b(?:intimate|restrained|soft\w*|breath\w*|close\w*|quiet|gentle|hushed|whisper\w*|sparse|airy)\b", re.I)
+
+
+def _clause_list(text: str) -> list[str]:
+    """Split a comma list and also an 'A and B' pair when both sides are phrases, not a single word."""
+    out: list[str] = []
+    for piece in re.split(r"\s*[,;]\s*", clean(text)):
+        if not piece:
+            continue
+        left, sep, right = piece.partition(" and ")
+        if sep and len(left.split()) >= 2 and len(right.split()) >= 2:
+            out.extend((left.strip(), right.strip()))
+        else:
+            out.append(piece.removeprefix("and ").strip())
+    return [item for item in out if item]
+
+
+def _split_delivery(delivery: str) -> dict[str, list[str]]:
+    """Sort vocal-delivery clauses so a chorus-only cue never lands in a verse tag, and the reverse."""
+    buckets: dict[str, list[str]] = {"verse": [], "build": [], "chorus": [], "common": []}
+    for clause in _clause_list(delivery):
+        low = clause.casefold()
+        if re.search(r"\b(?:chorus|hook)\b", low):
+            key = "chorus"
+        elif re.search(r"\bverse\b", low):
+            key = "verse"
+        elif _BUILD.search(low):
+            key = "build"
+        else:
+            loud, quiet = bool(_LOUD.search(low)), bool(_QUIET.search(low))
+            key = "chorus" if loud and not quiet else "verse" if quiet and not loud else "common"
+        buckets[key].append(clause)
+    return buckets
+
+
+def _window(items: list[str], start: int, count: int) -> list[str]:
+    """`count` items beginning at `start`, wrapping around, so repeated sections show different details."""
+    if not items:
+        return []
+    count = min(count, len(items))
+    return [items[(start + i) % len(items)] for i in range(count)]
+
+
+def _compose(parts: list[tuple[str, bool]], cap: int = 360) -> str:
+    """Join clauses; when over `cap`, drop optional clauses from the end first."""
+    items = [(clean(text), required) for text, required in parts if clean(text)]
+    while len("; ".join(text for text, _ in items)) > cap:
+        for index in range(len(items) - 1, -1, -1):
+            if not items[index][1]:
+                del items[index]
+                break
+        else:
+            break
+    return "; ".join(text for text, _ in items)
+
+
+def _ordinal(number: int) -> str:
+    return {1: "first", 2: "second", 3: "third", 4: "fourth"}.get(number, f"{number}th")
+
+
+# Where a genre family does not take a "burst with strong downbeats" chorus, these replace the wording.
+FAMILY_CHORUS = {
+    "ambient": dict(head="Slow bloom; denser layers and wider space", extra="gentle pulse, no hard downbeat",
+                    final="Final bloom, the fullest layering and widest space", final_extra="slow-swelling vocal layers on the last phrase",
+                    bridge_vocal="near-whispered phrasing in open space"),
+    "rap": dict(head="Hook section; wider doubles and a firm low end", extra="melodic top line over the beat",
+                final="Final hook, the biggest moment; every layer in", final_extra="ad-libs and layered doubles on the last hook",
+                bridge_vocal="stripped-back flow over a thin beat"),
+    "orchestral": dict(head="Full ensemble swell", extra="theme stated in full with wide dynamics",
+                       final="Final tutti climax, the biggest moment", final_extra="theme doubled in the upper strings",
+                       bridge_vocal="exposed solo line over a thin texture"),
+    "electronic": dict(head="Full-bandwidth lift; wide synth layers", extra="firm sub bass and a driving pulse",
+                       final="Final peak, every layer open", final_extra="stacked vocal layers and an opening filter sweep",
+                       bridge_vocal="filtered, intimate vocal over a stripped groove"),
+}
+
+_RHYTHMIC = re.compile(r"drum|percussion|kick|snare|hi-?hat|808|bass|cajón|cajon|darbuka|davul|def\b|bendir|beat|shaker|tambourine", re.I)
+
+
 def _section_detail(kind: str, vocal_character: str, vocal_delivery: str,
                     instrument_cues: list[str], rhythm: str, bpm: int,
-                    mood: str, arrangement: str, section_index: int, family: str = "band") -> str:
+                    mood: str, arrangement: str, section_index: int, family: str = "band",
+                    occurrence: int = 1, total: int = 1) -> str:
     tails = TEXTURE_TAILS.get(family, TEXTURE_TAILS["band"])
-    primary = instrument_cues[0] if instrument_cues else "sparse close-miked accompaniment"
-    secondary = instrument_cues[1] if len(instrument_cues) > 1 else "restrained rhythm section"
-    vocal = ", ".join(x for x in (clean(vocal_character), clean(vocal_delivery)) if x)
+    fill = TEXTURE_FILLS.get(family, TEXTURE_FILLS["band"])
+    cues = instrument_cues or []
+    primary = cues[0] if cues else "sparse close-miked accompaniment"
+    secondary = cues[1] if len(cues) > 1 else "restrained rhythm section"
+    melodic = [cue for cue in cues if not _RHYTHMIC.search(cue)]
+    contrast = melodic[1] if len(melodic) > 1 else (melodic[0] if melodic else "a single sustained voice")
     pulse = f"{clean(rhythm)} at {bpm} BPM" if bpm else clean(rhythm)
+    character = _clause_list(vocal_character)
+    delivery = _split_delivery(vocal_delivery)
+    sung = "instrumental" not in f"{vocal_character} {vocal_delivery}".casefold() and "no sung vocals" not in vocal_delivery.casefold()
+    later = occurrence > 1
+    final = kind == "chorus" and total > 1 and occurrence == total
     if kind == "intro":
-        return f"{pulse}; {primary}; {secondary}; {tails['intro']}"
+        return _compose([(pulse, True), (primary, True), (secondary, False), (tails["intro"], True)])
     if kind == "verse":
-        return (f"Restrained dynamics; {pulse}; {clean(mood)}; {vocal}; "
-                f"{primary}; {tails['verse']}")
+        vocal = ", ".join(character[:3] + _window(delivery["verse"] + delivery["common"], (occurrence - 1) * 2, 3))
+        if not later:
+            return _compose([("Restrained dynamics", True), (pulse, False), (mood, False), (vocal, True),
+                             (f"{primary} up front, sparse backing", True), (tails["verse"], True)])
+        others = [cue for cue in melodic if cue != primary] or melodic
+        joiner = others[(occurrence - 2) % len(others)] if others else secondary
+        return _compose([(f"{_ordinal(occurrence).capitalize()} verse, same groove with more presence", True),
+                         (f"{joiner} joins as a light countermelody", True), (vocal, True),
+                         (f"with {primary} underneath", False), (tails["verse"], True), (pulse, False)])
     if kind == "pre":
-        return (f"Gradual crescendo; tighter subdivision and rising register; {secondary} enters gradually; "
-                f"elastic vocal timing, consonants forward, short fill into chorus")
+        vocal = ", ".join(["elastic vocal timing", "consonants forward"] + _window(delivery["build"] + delivery["common"], occurrence - 1, 1)) if sung else "melodic line rising"
+        lift = "lifts higher and hints at the chorus harmony" if later else "enters gradually"
+        return _compose([("Gradual crescendo; tighter subdivision and rising register", True),
+                         (f"{secondary} {lift}", True), (vocal, True), (fill, True)])
     if kind == "chorus":
-        return (f"Dynamic burst; full-spectrum arrangement and wider stereo field; {primary}; {secondary}; "
-                f"strong downbeats, clear expressive lead phrasing, {tails['chorus']}")
+        lead = ", ".join(cues[:4 if final else 3]) or primary
+        vocal = ", ".join(character[:2] + delivery["chorus"] + delivery["build"][:1] + _window(delivery["common"], occurrence - 1, 1)) if sung else "lead melody stated in full"
+        special = FAMILY_CHORUS.get(family, {})
+        if final:
+            head = special.get("final", "Final chorus, the biggest moment; every layer in, widest stereo field")
+            extra = (special.get("final_extra", "stacked harmonies and ad-libs on the last phrase") if sung
+                     else "lead melody doubled an octave up")
+        elif later:
+            head = f"{_ordinal(occurrence).capitalize()} chorus, same hook, wider and fuller than the first"
+            extra = "added harmony layer on the hook" if sung else "added counter-melody layer"
+        else:
+            head = special.get("head", "Dynamic burst; full-spectrum arrangement and wider stereo field")
+            extra = special.get("extra", "strong downbeats, clear expressive lead phrasing")
+        return _compose([(head, True), (lead, True), (vocal, False), (extra, True), (tails["chorus"], True)], cap=380)
     if kind == "bridge":
-        return (f"8-bar contrasting break; {primary} develops the main motif; {secondary} answers sparsely; "
-                f"reduced texture, harmonic tension, rebuild toward final chorus")
-    return (f"Gradually reduce the arrangement; strip back to {primary}; gentle expressive delivery; "
-            f"resolve the main motif and allow a natural final decay")
+        vocal = FAMILY_CHORUS.get(family, {}).get("bridge_vocal", "intimate, exposed vocal with space around it") if sung else "exposed lead phrasing"
+        answer = next((cue for cue in cues if cue != contrast), "")
+        return _compose([("Contrasting break", True), (f"main motif carried by {contrast}", True),
+                         (f"{answer} answers sparsely" if answer else "", False), ("reduced texture, harmonic tension", True),
+                         (vocal, False), ("rebuild toward the final chorus", True)])
+    return _compose([("Gradually reduce the arrangement", True), (f"strip back to {primary}", True),
+                     ("final phrase sung softly" if sung else "final phrase played softly", False),
+                     ("resolve the main motif and allow a natural final decay", True)])
+
+
+MID_CUES = {
+    "intro": ("{inst} states the motif alone", "air before the first vocal entry"),
+    "verse": ("{inst} answers the vocal phrase", "vocal stays close, pulse steady", "{inst} adds a light counter-phrase"),
+    "pre": ("{inst} starts to rise", "consonants tighten, volume creeps up"),
+    "chorus": ("{inst} lifts the hook", "vocal doubled on the hook line", "harmony opens under the lead"),
+    "bridge": ("{inst} holds one sustained line", "space opens around the vocal"),
+    "outro": ("{inst} plays the motif once more", "vocal fades into the room"),
+}
+
+_TRANSITIONS = {
+    ("intro", "verse"): "settle into the first verse",
+    ("verse", "chorus"): "tension lifts into the chorus",
+    ("verse", "pre"): "rhythm tightens into the pre-chorus",
+    ("verse", "verse"): "short instrumental turnaround, same groove",
+    ("verse", "bridge"): "pull back for the bridge",
+    ("pre", "chorus"): "land the chorus downbeat together",
+    ("chorus", "verse"): "hook echoes fade, drop back to the verse groove",
+    ("chorus", "chorus"): "hold the energy with a one-beat stop before the repeat",
+    ("chorus", "bridge"): "strip down to the motif for the bridge",
+    ("chorus", "outro"): "let the final chord ring into the outro",
+    ("chorus", "pre"): "drop back and tighten into the next pre-chorus",
+    ("bridge", "chorus"): "rebuild tension, {fill}, then land the final chorus",
+    ("bridge", "verse"): "return to the verse groove with a clear break",
+    ("verse", "outro"): "resolve the last phrase into the outro",
+    ("bridge", "outro"): "resolve the motif into the outro",
+    ("pre", "verse"): "release the tension back into the verse",
+}
+_TRANSITION_DEFAULT = {
+    "intro": "settle into the first verse", "verse": "add subtle rhythmic lift", "pre": "{fill}",
+    "chorus": "double the hook and sustain the final phrase", "bridge": "rebuild tension toward the next section",
+    "outro": "allow the last note and room tail to decay",
+}
+
+
+def _transition(kind: str, next_kind: str, family: str) -> str:
+    fill = TEXTURE_FILLS.get(family, TEXTURE_FILLS["band"])
+    text = _TRANSITIONS.get((kind, next_kind)) or _TRANSITION_DEFAULT.get(kind, "")
+    return text.format(fill=fill)
 
 
 def scrub_excluded_tag(line: str, excluded) -> str:
@@ -417,54 +584,69 @@ def build_lyrics_prompt(lyrics: str, vocal_character: str, vocal_delivery: str,
                   for lines in stanza_lines]
     repeated = {signature for signature in signatures if signature and signatures.count(signature) > 1}
     instrument_cues = [clean(item) for item in instruments.split(",") if clean(item)]
+
+    # First pass: decide each stanza's heading and kind, so a section knows which one it is (2nd verse,
+    # final chorus) and what follows it.
+    plan = []
+    verse_count = chorus_count = 0
+    for stanza_index, lines in enumerate(stanza_lines):
+        first = lines[0].strip()
+        if re.fullmatch(r"\[[^]]+\]", first):
+            heading, lyric_lines, kind = first, lines[1:], section_kind(first)
+        elif signatures[stanza_index] in repeated:
+            chorus_count += 1
+            heading, lyric_lines, kind = f"[Chorus {chorus_count}]", lines, "chorus"
+        else:
+            verse_count += 1
+            heading, lyric_lines, kind = f"[Verse {verse_count}]", lines, "verse"
+        plan.append((heading, lyric_lines, kind))
+    totals: dict[str, int] = {}
+    for _, _, kind in plan:
+        totals[kind] = totals.get(kind, 0) + 1
+
     out = []
     if meter_cue:
         out.extend((f"[{meter_cue}]", ""))
     if clean(song_traffic):
         out.extend((f"[SONG FORM: {clean(song_traffic)}]", ""))
-    if not compact and not any(lines and re.fullmatch(r"\[[^]]+\]", lines[0].strip())
-                               and section_kind(lines[0]) == "intro" for lines in stanza_lines):
+    has_intro = any(kind == "intro" for _, _, kind in plan)
+    if not compact and not has_intro:
         intro_detail = _section_detail("intro", vocal_character, vocal_delivery, instrument_cues,
                                        rhythm, bpm, mood, arrangement, 0, family)
         out.extend((f"[Intro: {_with_energy(intro_detail, 'intro', section_energy)}]", ""))
-    verse_count = 0
-    chorus_count = 0
-    for stanza_index, lines in enumerate(stanza_lines):
-        first = lines[0].strip()
-        has_heading = bool(re.fullmatch(r"\[[^]]+\]", first))
-        if has_heading:
-            heading = first
-            lyric_lines = lines[1:]
-            kind = section_kind(heading)
-        else:
-            lyric_lines = lines
-            if signatures[stanza_index] in repeated:
-                chorus_count += 1
-                kind = "chorus"
-                heading = f"[Chorus {chorus_count}]"
-            else:
-                verse_count += 1
-                kind = "verse"
-                heading = f"[Verse {verse_count}]"
-        opening, transition = SECTION_CUES[kind]
+    seen: dict[str, int] = {}
+    for stanza_index, (heading, lyric_lines, kind) in enumerate(plan):
+        seen[kind] = occurrence = seen.get(kind, 0) + 1
+        total = totals[kind]
+        next_kind = plan[stanza_index + 1][2] if stanza_index + 1 < len(plan) else "outro"
         if compact:
             details = COMPACT_SECTION_CUES[kind]
+            if kind == "verse" and occurrence > 1:
+                details = "second verse; light countermelody" if occurrence == 2 else "later verse; fuller backing"
+            elif kind == "chorus" and total > 1 and occurrence == total:
+                details = "final chorus; biggest moment; stacked harmonies"
+            elif kind == "chorus" and occurrence > 1:
+                details = "full chorus; wider than the first; added harmony"
             if stanza_index == 0:
                 vocal_cues = [clip_words(x, size) for x, size in ((vocal_character, 90), (vocal_delivery, 110)) if clean(x)]
                 if vocal_cues:
                     details += "; " + "; ".join(vocal_cues)
         else:
             details = _section_detail(kind, vocal_character, vocal_delivery, instrument_cues,
-                                      rhythm, bpm, mood, arrangement, stanza_index, family)
+                                      rhythm, bpm, mood, arrangement, stanza_index, family,
+                                      occurrence=occurrence, total=total)
         out.append(f"[{_heading_text(heading)}: {_with_energy(details, kind, section_energy)}]")
+        mids = MID_CUES.get(kind, MID_CUES["verse"])
         for index, line in enumerate(lyric_lines):
             if line_cues and not compact and index == max(2, len(lyric_lines) // 2) and not line.lstrip().startswith("["):
                 cue_index = (stanza_index + 2) % len(instrument_cues) if instrument_cues else 0
-                cue = instrument_cues[cue_index] if instrument_cues else transition
-                out.append(f"[{cue}; {transition}]")
+                inst = instrument_cues[cue_index] if instrument_cues else "the lead"
+                out.append(f"[{mids[(stanza_index + occurrence) % len(mids)].format(inst=inst)}]")
             out.append(line)
         if lyric_lines and not compact:
-            out.append(f"[{transition}; {keep_cue}]")
+            closing = _transition(kind, next_kind if kind != "outro" else "", family)
+            keep = keep_cue if stanza_index in (0, len(plan) - 1) else ""
+            out.append(f"[{'; '.join(x for x in (closing, keep) if x)}]")
         out.append("")
     if not compact:
         outro_detail = _section_detail("outro", vocal_character, vocal_delivery, instrument_cues,
