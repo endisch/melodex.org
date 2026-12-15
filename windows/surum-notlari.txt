@@ -5,6 +5,8 @@ Yenilikler
 • Makam, usul ve vokal tasarımı: Hüseyni, Hicaz gibi bir makam seç; Düyek, Curcuna gibi usulleri tek dokunuşla uygula; vokalin sesini, tınısını, süslemesini ve arka vokalini belirle.
 • Profiller ve füzyon oranı: ayarlarını isimle kaydet. İki tarzı karıştırırken hangisinin ne kadar öne çıkacağını sen seç.
 • Deneme günlüğü: hazırladığın her aranjman kaydolur. Yıldızla, iki deneme arasındaki farkı gör, beğendiğin ayarlara geri dön.
+• Alt türler, "Mutlaka olsun" ve "Hariç kalsın" artık ayrı sayfalarda; hepsi dokunarak seçilir, birbirine karışmaz. 290'dan fazla alt tür, her biri kendine özgü enstrüman ve ses tarifiyle gelir.
+• Söz üstü etiketleri her bölüm için ayrı yazılır: ikinci kıta, ara nakarat ve son nakarat birbirinin kopyası olmaz, geçişler bir sonraki bölüme göre hazırlanır.
 • Güncelleme hazır olduğunda neler değiştiğini görürsün. "Şimdi yeniden başlat" ile hemen kurar, "Sonra" dersen Melodex'i kapattığında sessizce kurdurursun.
 
 Makam ve vokal seçimleri Suno'ya ipucu olarak gider; Suno her zaman birebir uymayabilir. Hepsi isteğe bağlıdır, dokunmazsan Melodex eskisi gibi çalışır.
